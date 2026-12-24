@@ -4,7 +4,7 @@
 // кольцо, цепь индикатора замыкается и светодиод горит. Размеры в мм.
 
 /* [Вид] */
-view = "holder_section"; // [holder_exploded, holder_section, pad, indicator_exploded, print_holder, print_template, print_indicator_box, print_indicator_lid]
+view = "holder_section"; // [holder_exploded, holder_section, pad, indicator_exploded, print_holder, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
 
 /* [Робот: замерить] */
 // R: от контакта A (центр пуза, между средними ногами) до контакта B
@@ -21,6 +21,8 @@ min_gap = 5;
 foam_h = 3;
 // толщина шаблона: он остаётся в коврике вровень с фольгой
 template_h = 0.6;
+// толщина направляющей для ножа: жёсткое кольцо тех же диаметров, по краям которого режут фольгу
+cut_guide_h = 4;
 
 /* [Контакт: винт M3 с полукруглой головкой DIN 7985, гайка M3] */
 screw_d = 3;
@@ -152,6 +154,10 @@ module template() {
     linear_extrude(template_h) annulus(disc_r, ring_in);
 }
 
+module cut_guide() {
+    linear_extrude(cut_guide_h) annulus(disc_r, ring_in);
+}
+
 // Разрез: пластина пуза сверху, площадка на скотче, контакт касается диска коврика, рядом упор. Подложка
 // не сжата: под весом робота контакт продавит её на величину, на которую он ниже упоров.
 module cut(c) {
@@ -269,5 +275,6 @@ else if (view == "pad") pad_view();
 else if (view == "indicator_exploded") indicator_exploded();
 else if (view == "print_holder") holder();
 else if (view == "print_template") template();
+else if (view == "print_cut_guide") cut_guide();
 else if (view == "print_indicator_box") indicator_box();
 else if (view == "print_indicator_lid") translate([0, 0, wall]) rotate([180, 0, 0]) indicator_lid();
