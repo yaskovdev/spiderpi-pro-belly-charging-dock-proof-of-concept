@@ -3,7 +3,7 @@
 // изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "contact_section"; // [contact_section, contact_exploded, contact_b_section, contact_b_view, belly_layout, pad, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
+view = "contact_a_section"; // [contact_a_section, contact_a_exploded, contact_b_section, contact_b_view, belly_layout, pad, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
 
 /* [Робот: по CAD Hiwonder и замерам] */
 // зазор между пластиной пуза и полом, когда робот лёг (замер)
@@ -354,7 +354,7 @@ module cut(c) {
 }
 
 // Разрез по оси стержня: робот лёг, пружина сжата на overtravel, купол на фольге коврика.
-module contact_section() {
+module contact_a_section() {
     dz = overtravel;
     cut("#2a2a2a") plate_piece();
     cut("gold") contact_body();
@@ -395,7 +395,7 @@ module contact_b_section() {
     }
 }
 
-module contact_exploded() {
+module contact_a_exploded() {
     color("#2a2a2a", 0.8) plate_piece();
     translate([0, 0, 6]) color("gold") contact_body();
     translate([0, 0, -12]) stem();
@@ -497,8 +497,8 @@ module indicator_exploded() {
     color("gold", 0.9) translate([0, 0, box_h + 40]) indicator_lid();
 }
 
-if (view == "contact_section") contact_section();
-else if (view == "contact_exploded") contact_exploded();
+if (view == "contact_a_section") contact_a_section();
+else if (view == "contact_a_exploded") contact_a_exploded();
 else if (view == "contact_b_section") contact_b_section();
 else if (view == "contact_b_view") contact_b_assembly();
 else if (view == "belly_layout") belly_layout();

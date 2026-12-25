@@ -29,7 +29,7 @@
 
 | Разрез A: робот лёг | Разнесённый вид A | Где стоят на пузе (вид сверху) |
 | --- | --- | --- |
-| ![](renders/contact_section.png) | ![](renders/contact_exploded.png) | ![](renders/belly_layout.png) |
+| ![](renders/contact_a_section.png) | ![](renders/contact_a_exploded.png) | ![](renders/belly_layout.png) |
 
 Под пузом лежащего робота всего 6,4 мм, а пружине с ходом нужно больше. Поэтому пружина стоит **над** пластиной пуза, а вниз сквозь прорезь выходит только стержень с куполом. Сверлить ничего не нужно.
 
@@ -127,7 +127,7 @@
 
 ## Файлы и параметры
 
-- `belly_charging_dock.scad` — модель. Параметр `view` выбирает вид: `contact_section`, `contact_exploded`, `contact_b_section`, `contact_b_view`, `belly_layout`, `pad`, `indicator_exploded` или деталь для печати `print_*`.
+- `belly_charging_dock.scad` — модель. Параметр `view` выбирает вид: `contact_a_section`, `contact_a_exploded`, `contact_b_section`, `contact_b_view`, `belly_layout`, `pad`, `indicator_exploded` или деталь для печати `print_*`.
 - `render.sh` — пересобирает картинки в `renders/`.
 - `export_stl.sh` — выгружает детали в `stl/`. Ошибки `assert` видны только при экспорте.
 
