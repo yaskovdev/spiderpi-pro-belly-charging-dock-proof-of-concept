@@ -13,7 +13,7 @@
 - [ ] [Резистор 1K 1/4W](https://www.oomipood.ee/product/1_4w_1k_1k_1_4w) — 0,50 €
 - [ ] [Клип для батарейки 9 В, Patarei pesa 9V T-pesa](https://www.oomipood.ee/product/bat_cl_sn_2_9v_e_ploki_t_pesa_bat_cl_sn_2) — 0,50 €
 - [ ] [Батарейка Duracell 9V](https://www.oomipood.ee/product/mn1604_drcl_1tk_patarei_krona_6lr61_9v_duracell_plus_power) — 5,00 €
-- [ ] [Набор винтов и гаек Velleman K/SC2, 180 шт.](https://www.oomipood.ee/product/k_sc2_kruvide_komplekt_180tk_m2_5_m3) — 3,50 €. Всё для контактов на пузе: M2.5×19 (стержни), M3×25 и M3×12 (крепление), гайки M2.5 и M3. Было 22 шт. на Peterburi tee.
+- [ ] [Набор винтов и гаек Velleman K/SC2, 180 шт.](https://www.oomipood.ee/product/k_sc2_kruvide_komplekt_180tk_m2_5_m3) — 3,50 €. Всё для контактов на пузе: M2.5×19 (стержни), M3×25, M3×12 и M2.5×12 (крепление), гайки M2.5 и M3. Было 22 шт. на Peterburi tee.
 - [ ] [Набор пружин Yato YT-06875, 200 шт.](https://www.oomipood.ee/product/yt_06875_vedrude_komplekt_200tk_20_erinevat) — 9,00 €, если не найдётся подходящей пружины от шариковой ручки. Нужна пружина сжатия наружным Ø ≤ 5 мм, внутренним ≥ 2,8 мм. Было 9 шт. на Peterburi tee.
 - [ ] Провод 0,14 мм², двух цветов, по 1 м: [чёрный](https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee), [синий](https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me) — 0,50 € за метр
 
