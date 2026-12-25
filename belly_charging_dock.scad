@@ -240,7 +240,7 @@ module b_stem_parts(dz) {
 module contact_b_assembly(dz = 0) {
     plate_piece(pair = false);
     ribbon();
-    color("gold") contact_b_body();
+    color("gold") render() contact_b_body();
     b_stem_parts(dz);
     translate([b_mount_x, 0, 0]) {
         m3_screw();
@@ -290,7 +290,7 @@ module m3_screw() {
 
 // Кусок пластины пуза с прорезью и парой отверстий, z = 0…plate_t.
 module plate_piece(w = 40, l = 30, pair = true) {
-    color("#2a2a2a") difference() {
+    color("#2a2a2a") render() difference() {
         translate([-w / 2, -l / 2 + 3, 0]) cube([w, l, plate_t]);
         translate([0, 0, -eps]) linear_extrude(plate_t + 2 * eps) hull()
             for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
@@ -409,9 +409,9 @@ module contact_a_exploded() {
 // её прижимает винт M3 снизу и гайка сверху. Шлейф остаётся на месте.
 module contact_b_exploded() {
     lift = 42;
-    color("#2a2a2a", 0.8) plate_piece(pair = false);
+    plate_piece(pair = false);
     ribbon();
-    translate([0, 0, lift]) color("gold") contact_b_body();
+    translate([0, 0, lift]) color("gold") render() contact_b_body();
     translate([b_stem_x, 0, 0]) {
         translate([0, 0, -12]) stem();
         translate([0, 0, plate_t + 10]) nut();
@@ -434,8 +434,8 @@ module belly_layout() {
     }
     color("white") translate([0, plate_size[1] / 2 - 2, plate_t]) linear_extrude(1)
         polygon([[-8, -14], [8, -14], [0, 0]]);
-    translate([0, slot_a_y, 0]) color("red") contact_body();
-    translate([0, slot_b_y, 0]) color("blue") contact_b_body();
+    translate([0, slot_a_y, 0]) color("red") render() contact_body();
+    translate([0, slot_b_y, 0]) color("blue") render() contact_b_body();
     translate([0, slot_b_y, 0]) ribbon(40);
 }
 
