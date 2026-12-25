@@ -197,7 +197,7 @@ module contact_b_body() {
             translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
             b_keys();
         }
-        translate([tunnel_x0, -tower_r - 1, plate_t - eps]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t + eps]);
+        translate([tunnel_x0, -tower_r - 1, plate_t]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t]);
         translate([b_stem_x, 0, plate_t - eps]) cylinder(d = hex_af / cos(30), h = z_ceil - plate_t + eps, $fn = 6);
         translate([b_mount_x, 0, -eps]) cylinder(d = m3_clear, h = z_top + 1);
         for (sy = [-1, 1]) translate([b_stem_x - wire_slot_w / 2, sy > 0 ? 0 : -tower_r - 1, plate_t - eps])
@@ -205,16 +205,11 @@ module contact_b_body() {
     }
 }
 
-// Шпонки: куски прорези под ногами арки, кроме винта M3 и канала гайки.
+// Шпонка: планка по прорези от ноги до ноги, кроме винта M3 и канала гайки. Под тоннелем она внутри пластины,
+// вровень с её верхом, и шлейфу не мешает, а арку замыкает в жёсткую рамку.
 module b_keys() {
     translate([0, 0, plate_t - key_h]) linear_extrude(key_h + eps) difference() {
-        intersection() {
-            offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
-            union() {
-                translate([b_mount_x - 10, -10]) square([tunnel_x0 - b_mount_x + 10, 20]);
-                translate([tunnel_x1, -10]) square([10, 20]);
-            }
-        }
+        offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
         translate([b_mount_x, 0]) circle(d = m3_clear);
         translate([b_stem_x, 0]) circle(d = hex_af / cos(30), $fn = 6);
     }
