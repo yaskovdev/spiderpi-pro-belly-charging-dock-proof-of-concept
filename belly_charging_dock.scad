@@ -5,6 +5,11 @@
 /* [Вид] */
 view = "contact_a_section"; // [contact_a_section, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
 
+// цвета на картинках
+plate_col = "#6b6b6b";
+ribbon_col = "#d8d8d8";
+key_col = "orangered";
+
 /* [Робот: по CAD Hiwonder и замерам] */
 // зазор между пластиной пуза и полом, когда робот лёг (замер)
 belly_gap = 6.4;
@@ -194,8 +199,8 @@ module b_footprint() {
     }
 }
 
-module contact_b_body() {
-    b_keys();
+module contact_b_body(keys = true) {
+    if (keys) b_keys();
     difference() {
         translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
         translate([tunnel_x0, -tower_r - 1, plate_t - eps]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t + eps]);
@@ -222,9 +227,15 @@ module b_keys() {
     }
 }
 
+// на картинках шпонки другим цветом, чтобы их было видно
+module contact_b_colored() {
+    color("gold") render() contact_b_body(keys = false);
+    color(key_col) render() b_keys();
+}
+
 // шлейф сонара: приподнят над пластиной, как на роботе
 module ribbon(l = 30) {
-    color("#333") translate([-ribbon_w / 2, -l / 2, plate_t + 3]) cube([ribbon_w, l, ribbon_t]);
+    color(ribbon_col) translate([-ribbon_w / 2, -l / 2, plate_t + 3]) cube([ribbon_w, l, ribbon_t]);
 }
 
 module b_stem_parts(dz) {
@@ -240,7 +251,7 @@ module b_stem_parts(dz) {
 module contact_b_assembly(dz = 0) {
     plate_piece(pair = false);
     ribbon();
-    color("gold") render() contact_b_body();
+    contact_b_colored();
     b_stem_parts(dz);
     translate([b_mount_x, 0, 0]) {
         m3_screw();
@@ -290,7 +301,7 @@ module m3_screw() {
 
 // Кусок пластины пуза с прорезью и парой отверстий, z = 0…plate_t.
 module plate_piece(w = 40, l = 30, pair = true) {
-    color("#2a2a2a") render() difference() {
+    color(plate_col) render() difference() {
         translate([-w / 2, -l / 2 + 3, 0]) cube([w, l, plate_t]);
         translate([0, 0, -eps]) linear_extrude(plate_t + 2 * eps) hull()
             for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
@@ -354,7 +365,7 @@ module cut(c) {
 // Разрез по оси стержня: робот лёг, пружина сжата на overtravel, купол на фольге коврика.
 module contact_a_section() {
     dz = overtravel;
-    cut("#2a2a2a") plate_piece();
+    cut(plate_col) plate_piece();
     cut("gold") contact_body();
     cut("goldenrod") contact_cap();
     cut("silver") stem(dz);
@@ -374,8 +385,8 @@ module contact_a_section() {
 // Разрез B по оси прорези: робот лёг, шлейф проходит в тоннеле.
 module contact_b_section() {
     dz = overtravel;
-    cut("#2a2a2a") plate_piece(pair = false);
-    cut("#333") ribbon();
+    cut(plate_col) plate_piece(pair = false);
+    cut(ribbon_col) ribbon();
     cut("gold") contact_b_body();
     translate([b_stem_x, 0, 0]) {
         cut("silver") stem(dz);
@@ -394,7 +405,7 @@ module contact_b_section() {
 }
 
 module contact_a_exploded() {
-    color("#2a2a2a", 0.8) plate_piece();
+    color(plate_col, 0.8) plate_piece();
     translate([0, 0, 6]) color("gold") contact_body();
     translate([0, 0, -12]) stem();
     translate([0, 0, z_top + 12]) nut();
@@ -411,7 +422,7 @@ module contact_b_exploded() {
     lift = 42;
     plate_piece(pair = false);
     ribbon();
-    translate([0, 0, lift]) color("gold") render() contact_b_body();
+    translate([0, 0, lift]) contact_b_colored();
     translate([b_stem_x, 0, 0]) {
         translate([0, 0, -12]) stem();
         translate([0, 0, plate_t + 10]) nut();
@@ -426,7 +437,7 @@ module contact_b_exploded() {
 
 // Пластина пуза сверху: где стоят контакты. Перёд — +y (стрелка), A сзади центра, B у переднего края.
 module belly_layout() {
-    color("#2a2a2a", 0.6) difference() {
+    color(plate_col, 0.6) difference() {
         linear_extrude(plate_t) offset(12) square(plate_size - [24, 24], center = true);
         for (y = [slot_a_y, slot_b_y]) translate([0, y, -eps]) linear_extrude(plate_t + 2 * eps) hull()
             for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
