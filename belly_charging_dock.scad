@@ -78,6 +78,9 @@ b_mount_x = -slot_half;
 // наименьшая стенка между тоннелем и каналом гайки или винтом M3; перемычка над тоннелем
 b_wall = 2.5;
 bridge_t = 3;
+// шпонки снизу ног B входят в прорезь: зазор на сторону и высота (меньше толщины пластины)
+key_fit = 0.15;
+key_h = 1.8;
 
 /* [Индикатор: батарейка 9 В (крона), светодиод 5 мм] */
 batt = [48.5, 26.5, 17.5];
@@ -116,6 +119,7 @@ tunnel_x1 = b_stem_x - hex_af / 2 / cos(30) - b_wall;
 tunnel_top = z_top - bridge_t;
 assert(tunnel_x1 - tunnel_x0 >= ribbon_w + 2, "тоннель B уже шлейфа");
 assert(b_stem_x + stem_d / 2 <= slot_half + slot_w / 2 && b_mount_x - 1.5 >= -slot_half - slot_w / 2, "стержень или винт B не в прорези");
+assert(key_h < plate_t, "шпонка B длиннее толщины пластины");
 assert(stem_top >= b_nut_top, "стержень B короток: гайка не наживится целиком");
 assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
        str("допуск велик для такого R: e не больше ", (contact_spacing - head_r - min_gap) / 2, " мм"));
@@ -189,12 +193,30 @@ module b_footprint() {
 
 module contact_b_body() {
     difference() {
-        translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
+        union() {
+            translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
+            b_keys();
+        }
         translate([tunnel_x0, -tower_r - 1, plate_t - eps]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t + eps]);
         translate([b_stem_x, 0, plate_t - eps]) cylinder(d = hex_af / cos(30), h = z_ceil - plate_t + eps, $fn = 6);
         translate([b_mount_x, 0, -eps]) cylinder(d = m3_clear, h = z_top + 1);
         for (sy = [-1, 1]) translate([b_stem_x - wire_slot_w / 2, sy > 0 ? 0 : -tower_r - 1, plate_t - eps])
             cube([wire_slot_w, tower_r + 1, z_ceil - plate_t]);
+    }
+}
+
+// Шпонки: куски прорези под ногами арки, кроме винта M3 и канала гайки.
+module b_keys() {
+    translate([0, 0, plate_t - key_h]) linear_extrude(key_h + eps) difference() {
+        intersection() {
+            offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+            union() {
+                translate([b_mount_x - 10, -10]) square([tunnel_x0 - b_mount_x + 10, 20]);
+                translate([tunnel_x1, -10]) square([10, 20]);
+            }
+        }
+        translate([b_mount_x, 0]) circle(d = m3_clear);
+        translate([b_stem_x, 0]) circle(d = hex_af / cos(30), $fn = 6);
     }
 }
 
