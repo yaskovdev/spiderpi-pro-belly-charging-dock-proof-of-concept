@@ -81,6 +81,8 @@ bridge_t = 3;
 // шпонки снизу ног B входят в прорезь: зазор на сторону и высота (меньше толщины пластины)
 key_fit = 0.15;
 key_h = 1.8;
+// на сколько шпонки заходят под тоннель: между ними должен остаться проём, чтобы арку можно было надеть на шлейф
+key_ext = 2;
 
 /* [Индикатор: батарейка 9 В (крона), светодиод 5 мм] */
 batt = [48.5, 26.5, 17.5];
@@ -120,6 +122,7 @@ tunnel_top = z_top - bridge_t;
 assert(tunnel_x1 - tunnel_x0 >= ribbon_w + 2, "тоннель B уже шлейфа");
 assert(b_stem_x + stem_d / 2 <= slot_half + slot_w / 2 && b_mount_x - 1.5 >= -slot_half - slot_w / 2, "стержень или винт B не в прорези");
 assert(key_h < plate_t, "шпонка B длиннее толщины пластины");
+assert(tunnel_x1 - tunnel_x0 - 2 * key_ext >= ribbon_w, "проём между шпонками B уже шлейфа: арку не надеть");
 assert(stem_top >= b_nut_top, "стержень B короток: гайка не наживится целиком");
 assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
        str("допуск велик для такого R: e не больше ", (contact_spacing - head_r - min_gap) / 2, " мм"));
@@ -205,11 +208,17 @@ module contact_b_body() {
     }
 }
 
-// Шпонка: планка по прорези от ноги до ноги, кроме винта M3 и канала гайки. Под тоннелем она внутри пластины,
-// вровень с её верхом, и шлейфу не мешает, а арку замыкает в жёсткую рамку.
+// Шпонки: куски прорези под ногами арки и на key_ext дальше, под тоннель (там они внутри пластины и шлейфу не
+// мешают), кроме винта M3 и канала гайки. Между шпонками проём: арку надевают на шлейф, не отсоединяя его.
 module b_keys() {
     translate([0, 0, plate_t - key_h]) linear_extrude(key_h + eps) difference() {
-        offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+        intersection() {
+            offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+            union() {
+                translate([b_mount_x - 10, -10]) square([tunnel_x0 + key_ext - b_mount_x + 10, 20]);
+                translate([tunnel_x1 - key_ext, -10]) square([10, 20]);
+            }
+        }
         translate([b_mount_x, 0]) circle(d = m3_clear);
         translate([b_stem_x, 0]) circle(d = hex_af / cos(30), $fn = 6);
     }
