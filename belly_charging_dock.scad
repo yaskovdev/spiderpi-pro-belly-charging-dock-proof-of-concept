@@ -3,7 +3,7 @@
 // изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "contact_a_section"; // [contact_a_section, contact_a_exploded, contact_b_section, contact_b_view, belly_layout, pad, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
+view = "contact_a_section"; // [contact_a_section, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
 
 /* [Робот: по CAD Hiwonder и замерам] */
 // зазор между пластиной пуза и полом, когда робот лёг (замер)
@@ -407,6 +407,25 @@ module contact_a_exploded() {
     for (sx = [-1, 1]) translate([sx * mount_dx, 0, z_top + 50]) nut(m3_nut_af, m3_nut_h, 3);
 }
 
+// B разнесён в порядке сборки: стержень снизу, на нём гайка, кольцо провода и пружина, сверху арка,
+// её прижимает винт M3 снизу и гайка сверху. Шлейф остаётся на месте.
+module contact_b_exploded() {
+    lift = 42;
+    color("#2a2a2a", 0.8) plate_piece(pair = false);
+    ribbon();
+    translate([0, 0, lift]) color("gold") contact_b_body();
+    translate([b_stem_x, 0, 0]) {
+        translate([0, 0, -12]) stem();
+        translate([0, 0, plate_t + 10]) nut();
+        wire_loop(plate_t + 15);
+        spring(plate_t + 18, 14);
+    }
+    translate([b_mount_x, 0, 0]) {
+        translate([0, 0, -m3_len - 6]) m3_screw();
+        translate([0, 0, z_top + lift + 8]) nut(m3_nut_af, m3_nut_h, 3);
+    }
+}
+
 // Пластина пуза сверху: где стоят контакты. Перёд — +y (стрелка), A сзади центра, B у переднего края.
 module belly_layout() {
     color("#2a2a2a", 0.6) difference() {
@@ -501,6 +520,7 @@ if (view == "contact_a_section") contact_a_section();
 else if (view == "contact_a_exploded") contact_a_exploded();
 else if (view == "contact_b_section") contact_b_section();
 else if (view == "contact_b_view") contact_b_assembly();
+else if (view == "contact_b_exploded") contact_b_exploded();
 else if (view == "belly_layout") belly_layout();
 else if (view == "pad") pad_view();
 else if (view == "indicator_exploded") indicator_exploded();

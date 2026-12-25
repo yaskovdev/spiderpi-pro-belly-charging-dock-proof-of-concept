@@ -40,9 +40,9 @@
 
 ### Контакт B: арка над шлейфом сонара
 
-| Разрез B по прорези: робот лёг | B в сборе |
-| --- | --- |
-| ![](renders/contact_b_section.png) | ![](renders/contact_b_view.png) |
+| Разрез B по прорези: робот лёг | B в сборе | Разнесённый вид B |
+| --- | --- | --- |
+| ![](renders/contact_b_section.png) | ![](renders/contact_b_view.png) | ![](renders/contact_b_exploded.png) |
 
 Над передней прорезью поперёк неё, вперёд-назад, идёт шлейф сонара 10 × 1,5 мм (`ribbon_w`, `ribbon_t`). Он приподнят над пластиной и сразу за прорезью входит в белый коннектор, поэтому прижать его к пластине нельзя. Корпус B — одна деталь-арка без крышки:
 - башня со стержнем стоит в правом конце прорези, стойка с винтом M3×25 — в левом, сверху их соединяет перемычка;
@@ -127,7 +127,7 @@
 
 ## Файлы и параметры
 
-- `belly_charging_dock.scad` — модель. Параметр `view` выбирает вид: `contact_a_section`, `contact_a_exploded`, `contact_b_section`, `contact_b_view`, `belly_layout`, `pad`, `indicator_exploded` или деталь для печати `print_*`.
+- `belly_charging_dock.scad` — модель. Параметр `view` выбирает вид: `contact_a_section`, `contact_a_exploded`, `contact_b_section`, `contact_b_view`, `contact_b_exploded`, `belly_layout`, `pad`, `indicator_exploded` или деталь для печати `print_*`.
 - `render.sh` — пересобирает картинки в `renders/`.
 - `export_stl.sh` — выгружает детали в `stl/`. Ошибки `assert` видны только при экспорте.
 
