@@ -13,7 +13,8 @@ render() {
     openscad -o "renders/$name.png" --preview --imgsize="$size" --colorscheme=Tomorrow "$@" "$model"
 }
 
-render holder_section 1200,500 --projection=ortho --camera=0,0,2,90,0,0,75 -D 'view="holder_section"'
-render holder_exploded 1000,900 --camera=70,-90,60,0,0,4 -D 'view="holder_exploded"'
+render contact_section 1200,800 --projection=ortho --camera=0,0,4,90,0,0,90 -D 'view="contact_section"'
+render contact_exploded 900,1200 --camera=60,-80,50,0,0,20 --viewall -D 'view="contact_exploded"'
+render belly_layout 700,1000 --projection=ortho --camera=0,0,300,0,0,0 --viewall -D 'view="belly_layout"'
 render pad 1100,1000 --camera=0,-150,600,0,0,0 --viewall -D 'view="pad"'
 render indicator_exploded 1100,900 --camera=110,-150,130,0,0,25 --viewall -D 'view="indicator_exploded"'

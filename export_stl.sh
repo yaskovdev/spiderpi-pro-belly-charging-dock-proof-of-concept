@@ -4,6 +4,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
-for part in holder template cut_guide indicator_box indicator_lid; do
+for part in contact_body contact_cap template cut_guide indicator_box indicator_lid; do
     openscad --backend=manifold -o "stl/$part.stl" -D "view=\"print_$part\"" belly_charging_dock.scad
 done

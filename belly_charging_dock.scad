@@ -1,135 +1,226 @@
 // Проверка зарядки «лёг пузом на коврик» для Hiwonder SpiderPi Pro, без настоящей зарядки.
-// На пузе два контакта: A в центре, B на расстоянии contact_spacing от него, между ними перемычка с диодом.
-// Коврик: диск (+) в центре, изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на
-// кольцо, цепь индикатора замыкается и светодиод горит. Размеры в мм.
+// На пузе два подпружиненных контакта: A у центра, B на contact_spacing впереди него. Коврик: диск (+) в центре,
+// изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "holder_section"; // [holder_exploded, holder_section, pad, indicator_exploded, print_holder, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
+view = "contact_section"; // [contact_section, contact_exploded, belly_layout, pad, indicator_exploded, print_contact_body, print_contact_cap, print_template, print_cut_guide, print_indicator_box, print_indicator_lid]
 
-/* [Робот: замерить] */
-// R: от контакта A (центр пуза, между средними ногами) до контакта B
-contact_spacing = 100;
-// насколько резиновые упоры пуза выступают ниже пластины
-bumper_h = 6;
+/* [Робот: по CAD Hiwonder и замерам] */
+// зазор между пластиной пуза и полом, когда робот лёг (замер)
+belly_gap = 6.4;
+// толщина пластины пуза, стеклотекстолит (замер; в CAD 2,0)
+plate_t = 2.3;
+// прорези в пластине: ширина и расстояние от середины до центра скругления конца
+slot_w = 3.1;
+slot_half = 12.9;
+// прорезь у центра пуза (под A) — на 4,92 мм позади центра; передняя прорезь (под B) — на 88,05 мм впереди
+slot_a_y = -4.92;
+slot_b_y = 88.05;
+// пара отверстий Ø3,1 у центра, на 7,19 мм впереди прорези A, ±4 мм от оси
+pair_dx = 4;
+pair_dy = 7.19;
+// пластина пуза: ширина, длина
+plate_size = [143, 222.6];
 
 /* [Коврик] */
 // e: на сколько центр пуза может промахнуться мимо центра коврика (в любую сторону, при любом курсе)
 pad_tolerance = 40;
 // наименьший зазор между головкой контакта и чужой площадкой
 min_gap = 5;
-// подложка под ламинат под фольгой: её упругость прижимает контакты
+// подложка под фольгой (необязательна: прижим даёт пружина контакта)
 foam_h = 3;
 // толщина шаблона: он остаётся в коврике вровень с фольгой
 template_h = 0.6;
 // толщина направляющей для ножа: жёсткое кольцо тех же диаметров, по краям которого режут фольгу
 cut_guide_h = 4;
 
-/* [Контакт: винт M3 с полукруглой головкой DIN 7985, гайка M3] */
-screw_d = 3;
-screw_clear = 3.4;
-head_d = 5.6;
-head_h = 2.4;
-screw_len = 5;
-nut_af = 5.5;
-nut_h = 2.4;
-// зачищенная жила, обёрнутая вокруг винта под гайкой
+/* [Контакт: винт M2.5 с полукруглой головкой куполом вниз, гайка M2.5] */
+stem_d = 2.5;
+stem_clear = 2.9;
+stem_len = 19;
+head_d = 5.0;
+head_h = 1.7;
+nut_af = 5.0;
+nut_h = 2.0;
+// на сколько купол в покое ниже пола: на столько пружина сожмётся, когда робот ляжет
+overtravel = 2.5;
+// наибольший ход, на который рассчитано место над винтом
+max_stroke = 4.5;
+// пружина сжатия: наружный диаметр не больше этого (стержень M2.5 проходит внутри)
+spring_od_max = 5.0;
+// зачищенная жила провода, кольцом на гайке под пружиной
 core_d = 0.8;
-// провод в изоляции (0,25 мм²)
 wire_d = 1.6;
 
-/* [Площадка контакта] */
-// двусторонний монтажный скотч между площадкой и пузом
-tape_h = 1;
-holder_w = 24;
-holder_r = 4;
-floor_t = 1.2;
-pocket_d = 11;
+/* [Корпус контакта] */
+floor_t = 2;
+cap_t = 2;
+tower_wall = 1.4;
+// винты M3 стойки — в концах той же прорези
+mount_dx = 9.5;
+m3_clear = 3.4;
+m3_head_d = 5.6;
+m3_head_h = 2.4;
+m3_nut_af = 5.5;
+m3_nut_h = 2.4;
+post_d = 7.5;
+wire_slot_w = 2.2;
+fit = 0.25;
 
 /* [Индикатор: батарейка 9 В (крона), светодиод 5 мм] */
 batt = [48.5, 26.5, 17.5];
 clip_room = 22;
 wall = 2;
-fit = 0.25;
 led_d = 5.1;
 cable_d = 4;
 
 $fn = 64;
 eps = 0.01;
 
-// толщина площадки: гайка с жилой под ней целиком в кармане, кончик винта не доходит до пуза
-holder_t = max(screw_len + 0.3, floor_t + core_d + nut_h + 0.3);
-protrusion = tape_h + holder_t + head_h;
+// Корпус контакта: z = 0 — нижняя грань пластины пуза, пол на z = −belly_gap. Стержень в покое.
+contact_spacing = slot_b_y - slot_a_y;
+z_floor = plate_t + floor_t;
+z_nut_top = z_floor + nut_h;
+head_rest = -(belly_gap + overtravel) + head_h;
+stem_top = head_rest + stem_len;
+z_ceil = max(stem_top + max_stroke + 0.5, z_nut_top + 6);
+z_top = z_ceil + cap_t;
+spring_rest = z_ceil - z_nut_top;
+hex_af = nut_af + 2 * fit;
+tower_r = hex_af / 2 / cos(30) + tower_wall;
+m3_len = z_top + m3_nut_h + 0.5;
 head_r = head_d / 2;
 disc_r = pad_tolerance;
 ring_in = contact_spacing - pad_tolerance;
 ring_out = contact_spacing + pad_tolerance;
 
-assert(screw_len >= floor_t + core_d + nut_h, "винт короток: гайка не наживится целиком");
+assert(stem_top >= z_nut_top, "стержень короток: гайка не наживится целиком");
+assert(stem_top + overtravel < z_ceil, "стержень упрётся в крышку, когда робот ляжет");
 assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
        str("допуск велик для такого R: e не больше ", (contact_spacing - head_r - min_gap) / 2, " мм"));
 
-echo(str("площадка ", holder_t, " мм, контакт ниже пластины пуза на ", protrusion, " мм, упоры на ", bumper_h,
-         " мм: контакт ниже упоров на ", protrusion - bumper_h, " мм"));
-echo(str("коврик: диск r ", disc_r, ", зазор до r ", ring_in, ", кольцо до r ", ring_out, " (Ø", 2 * ring_out,
-         "); допуск ±", pad_tolerance, " мм, наибольший при этом R: ±", (contact_spacing - head_r - min_gap) / 2));
+echo(str("контакт: корпус выше пластины на ", z_top - plate_t, " мм; пружина в покое ", spring_rest, " мм, лёжа ",
+         spring_rest - overtravel, " мм, наружный Ø ≤ ", spring_od_max, "; винты стойки M3 ≥ ", m3_len,
+         " мм; купол ниже пластины на ", belly_gap + overtravel, " мм"));
+echo(str("коврик: R ", contact_spacing, ", диск r ", disc_r, ", зазор до r ", ring_in, ", кольцо до r ", ring_out, " (Ø",
+         2 * ring_out, "); допуск ±", pad_tolerance, " мм, наибольший при этом R: ±",
+         (contact_spacing - head_r - min_gap) / 2));
 
 module rounded_square(w, r) {
     offset(r) square(w - 2 * r, center = true);
 }
 
-// Площадка в положении печати: z = 0 — нижняя грань (смотрит в пол), карман и канавка сверху (к пузу).
-module holder() {
+// Корпус контакта в рабочем положении. Локально: x поперёк робота, y вперёд, стержень в (0, 0).
+// Фланец лежит на пластине пуза, башня держит гайку стержня (шестигранный канал не даёт ей вращаться) и пружину.
+// Две стойки с винтами M3 проходят в концы прорези и держат крышку. Пара отверстий впереди — для A:
+// там у центра пуза ещё два отверстия Ø3,1; у B они остаются пустыми.
+module body_footprint() {
+    hull() {
+        circle(r = tower_r);
+        for (sx = [-1, 1]) translate([sx * mount_dx, 0]) circle(d = post_d);
+    }
+}
+
+module flange_footprint() {
+    hull() {
+        body_footprint();
+        for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy]) circle(d = post_d);
+    }
+}
+
+module contact_body() {
     difference() {
-        linear_extrude(holder_t) rounded_square(holder_w, holder_r);
-        translate([0, 0, -eps]) cylinder(d = screw_clear, h = holder_t + 2 * eps);
-        translate([0, 0, floor_t]) cylinder(d = pocket_d, h = holder_t);
-        // канавка для провода от кармана к краю
-        translate([0, -wire_d / 2 - 0.2, holder_t - wire_d - 0.2])
-            cube([holder_w, wire_d + 0.4, wire_d + 0.2 + eps]);
-    }
-}
-
-// головка: купол, плоской стороной к площадке
-module screw_mounted() {
-    color("silver") {
-        mirror([0, 0, 1]) scale([1, 1, head_h / (head_d / 2)]) intersection() {
-            sphere(d = head_d);
-            cylinder(d = head_d, h = head_d);
+        union() {
+            translate([0, 0, plate_t]) linear_extrude(floor_t) flange_footprint();
+            translate([0, 0, plate_t]) linear_extrude(z_ceil - plate_t) body_footprint();
         }
-        cylinder(d = screw_d, h = screw_len);
+        translate([0, 0, -eps]) cylinder(d = stem_clear, h = z_top);
+        translate([0, 0, z_floor]) cylinder(d = hex_af / cos(30), h = z_top, $fn = 6);
+        for (sx = [-1, 1]) {
+            translate([sx * mount_dx, 0, -eps]) cylinder(d = m3_clear, h = z_top);
+            translate([sx * pair_dx, pair_dy, -eps]) cylinder(d = m3_clear, h = z_top);
+        }
+        // прорези для провода, назад и вперёд: какая удобнее
+        for (sy = [-1, 1]) translate([-wire_slot_w / 2, sy > 0 ? 0 : -tower_r - 1, z_floor])
+            cube([wire_slot_w, tower_r + 1, z_ceil]);
     }
 }
 
-module nut() {
+module contact_cap() {
+    translate([0, 0, z_ceil]) difference() {
+        linear_extrude(cap_t) body_footprint();
+        for (sx = [-1, 1]) translate([sx * mount_dx, 0, -eps]) cylinder(d = m3_clear, h = cap_t + 2 * eps);
+    }
+}
+
+// винт-стержень головкой вниз; dz — насколько он поднят (сжатие пружины)
+module stem(dz = 0) {
+    color("silver") translate([0, 0, head_rest + dz]) {
+        mirror([0, 0, 1]) scale([1, 1, head_h / head_r]) intersection() {
+            sphere(r = head_r);
+            cylinder(r = head_r, h = head_r);
+        }
+        cylinder(d = stem_d, h = stem_len);
+    }
+}
+
+module nut(af = nut_af, h = nut_h, d = stem_d) {
     color("silver") difference() {
-        cylinder(d = nut_af / cos(30), h = nut_h, $fn = 6);
-        translate([0, 0, -eps]) cylinder(d = screw_d, h = nut_h + 2 * eps);
+        cylinder(d = af / cos(30), h = h, $fn = 6);
+        translate([0, 0, -eps]) cylinder(d = d, h = h + 2 * eps);
     }
 }
 
-module wire_loop() {
-    color("orange") rotate_extrude() translate([screw_d / 2 + core_d / 2, 0]) circle(d = core_d, $fn = 16);
+module spring(z0, len, od = 4.2, wd = 0.5, turns = 8) {
+    color("#7aa") for (i = [0 : turns * 12 - 1]) hull() {
+        for (k = [i, i + 1]) {
+            a = k * 30;
+            translate([(od - wd) / 2 * cos(a), (od - wd) / 2 * sin(a), z0 + wd / 2 + (len - wd) * k / (turns * 12)])
+                sphere(d = wd, $fn = 8);
+        }
+    }
 }
 
-module wire_lead() {
-    color("red") translate([pocket_d / 2 - 1.5, 0, holder_t - wire_d / 2 - 0.2]) rotate([0, 90, 0])
-        cylinder(d = wire_d, h = holder_w / 2 + 6, $fn = 16);
+module wire_loop(z) {
+    color("orange") translate([0, 0, z]) rotate_extrude() translate([stem_d / 2 + core_d / 2, 0])
+        circle(d = core_d, $fn = 12);
 }
 
-module holder_assembly() {
-    color("gold") holder();
-    screw_mounted();
-    translate([0, 0, floor_t + core_d / 2]) wire_loop();
-    wire_lead();
-    translate([0, 0, floor_t + core_d]) nut();
+module m3_screw() {
+    color("silver") {
+        translate([0, 0, -m3_head_h]) cylinder(d = m3_head_d, h = m3_head_h);
+        cylinder(d = 3, h = ceil(m3_len));
+    }
 }
 
-module belly_plate(w = 70) {
-    color("#222", 0.85) translate([-w / 2, -w / 2, 0]) cube([w, w, 2]);
+// Кусок пластины пуза с прорезью и парой отверстий, z = 0…plate_t.
+module plate_piece(w = 40, l = 30) {
+    color("#2a2a2a") difference() {
+        translate([-w / 2, -l / 2 + 3, 0]) cube([w, l, plate_t]);
+        translate([0, 0, -eps]) linear_extrude(plate_t + 2 * eps) hull()
+            for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+        for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, -eps]) cylinder(d = slot_w, h = plate_t + 2 * eps);
+    }
 }
 
-module bumper() {
-    color("#111") translate([0, 0, -bumper_h]) cylinder(d = 10, h = bumper_h);
+// Контакт A в сборе; dz — сжатие пружины.
+module contact_assembly(dz = 0) {
+    plate_piece();
+    color("gold") contact_body();
+    color("gold") contact_cap();
+    stem(dz);
+    translate([0, 0, z_floor + dz]) nut();
+    wire_loop(z_nut_top + dz + core_d / 2);
+    spring(z_nut_top + dz + core_d, z_ceil - z_nut_top - dz - core_d);
+    for (sx = [-1, 1]) translate([sx * mount_dx, 0, 0]) {
+        m3_screw();
+        translate([0, 0, z_top]) nut(m3_nut_af, m3_nut_h, 3);
+    }
+    for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, 0]) {
+        color("silver") translate([0, 0, -m3_head_h]) cylinder(d = m3_head_d, h = m3_head_h);
+        color("silver") cylinder(d = 3, h = 12 - m3_head_h);
+        translate([0, 0, z_floor]) nut(m3_nut_af, m3_nut_h, 3);
+    }
 }
 
 // Пад коврика: основа, подложка, фольга и шаблон-изолятор. z = 0 — поверхность фольги.
@@ -158,8 +249,6 @@ module cut_guide() {
     linear_extrude(cut_guide_h) annulus(disc_r, ring_in);
 }
 
-// Разрез: пластина пуза сверху, площадка на скотче, контакт касается диска коврика, рядом упор. Подложка
-// не сжата: под весом робота контакт продавит её на величину, на которую он ниже упоров.
 module cut(c) {
     color(c) render() difference() {
         children();
@@ -167,42 +256,61 @@ module cut(c) {
     }
 }
 
-module holder_section() {
-    w = 70;
-    translate([0, 0, protrusion]) {
-        cut("#333") belly_plate(w);
-        cut("white") translate([-holder_w / 2, -holder_w / 2, -tape_h]) cube([holder_w, holder_w, tape_h]);
-        translate([0, 0, -tape_h - holder_t]) {
-            cut("gold") holder();
-            cut("silver") screw_mounted();
-            cut("orange") translate([0, 0, floor_t + core_d / 2]) wire_loop();
-            cut("red") wire_lead();
-            cut("silver") translate([0, 0, floor_t + core_d]) nut();
-        }
-        cut("#111") translate([-26, 0, 0]) bumper();
+// Разрез по оси стержня: робот лёг, пружина сжата на overtravel, купол на фольге коврика.
+module contact_section() {
+    dz = overtravel;
+    cut("#2a2a2a") plate_piece();
+    cut("gold") contact_body();
+    cut("goldenrod") contact_cap();
+    cut("silver") stem(dz);
+    cut("silver") translate([0, 0, z_floor + dz]) nut();
+    cut("orange") wire_loop(z_nut_top + dz + core_d / 2);
+    cut("#7aa") spring(z_nut_top + dz + core_d, z_ceil - z_nut_top - dz - core_d);
+    for (sx = [-1, 1]) translate([sx * mount_dx, 0, 0]) {
+        cut("silver") m3_screw();
+        cut("silver") translate([0, 0, z_top]) nut(m3_nut_af, m3_nut_h, 3);
     }
-    translate([-w / 2, -w / 2, 0]) {
-        cut("burlywood") translate([0, 0, -foam_h - 6]) cube([w, w, 6]);
-        cut("#bbb") translate([0, 0, -foam_h]) cube([w, w, foam_h - template_h]);
-        cut("#c87533") translate([0, 0, -template_h]) cube([w, w, template_h]);
+    translate([-25, -15, -belly_gap]) {
+        cut("#c87533") translate([0, 0, -0.1]) cube([50, 30, 0.1]);
+        cut("burlywood") translate([0, 0, -3]) cube([50, 30, 2.9]);
     }
 }
 
-module holder_exploded() {
-    color("gold") holder();
-    translate([0, 0, -12]) screw_mounted();
-    translate([0, 0, holder_t + 6]) wire_loop();
-    translate([0, 0, 6]) wire_lead();
-    translate([0, 0, holder_t + 12]) nut();
+module contact_exploded() {
+    color("#2a2a2a", 0.8) plate_piece();
+    translate([0, 0, 6]) color("gold") contact_body();
+    translate([0, 0, -12]) stem();
+    translate([0, 0, z_top + 12]) nut();
+    wire_loop(z_top + 18);
+    spring(z_top + 22, 12);
+    translate([0, 0, z_top + 40 - z_ceil]) color("gold") contact_cap();
+    for (sx = [-1, 1]) translate([sx * mount_dx, 0, -18]) m3_screw();
+    for (sx = [-1, 1]) translate([sx * mount_dx, 0, z_top + 50]) nut(m3_nut_af, m3_nut_h, 3);
 }
 
-// Пузо условно: скруглённый прямоугольник 228 × 150 (как в MuJoCo-модели), стрелка — перёд.
+// Пластина пуза сверху: где стоят контакты. Перёд — +y (стрелка), A сзади центра, B у переднего края.
+module belly_layout() {
+    color("#2a2a2a", 0.6) difference() {
+        linear_extrude(plate_t) offset(12) square(plate_size - [24, 24], center = true);
+        for (y = [slot_a_y, slot_b_y]) translate([0, y, -eps]) linear_extrude(plate_t + 2 * eps) hull()
+            for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+        for (sx = [-1, 1]) translate([sx * pair_dx, slot_a_y + pair_dy, -eps]) cylinder(d = slot_w, h = plate_t + 2 * eps);
+    }
+    color("white") translate([0, plate_size[1] / 2 - 2, plate_t]) linear_extrude(1)
+        polygon([[-8, -14], [8, -14], [0, 0]]);
+    translate([0, slot_a_y, 0]) color("red") contact_body();
+    translate([0, slot_b_y, 0]) rotate(180) color("blue") contact_body();
+}
+
+// Контур пластины пуза 222,6 × 143 вокруг A (A на 4,92 мм позади центра), стрелка — перёд.
 module belly_outline() {
-    color("#334", 0.35) linear_extrude(2) difference() {
-        offset(20) square([228 - 40, 150 - 40], center = true);
-        offset(17) square([228 - 40, 150 - 40], center = true);
+    translate([-slot_a_y, 0, 0]) {
+        color("#334", 0.35) linear_extrude(2) difference() {
+            offset(12) square([plate_size[1] - 24, plate_size[0] - 24], center = true);
+            offset(9) square([plate_size[1] - 24, plate_size[0] - 24], center = true);
+        }
+        color("#334", 0.6) translate([plate_size[1] / 2 - 20, 0, 0]) linear_extrude(2) polygon([[0, -10], [18, 0], [0, 10]]);
     }
-    color("#334", 0.6) translate([95, 0, 0]) linear_extrude(2) polygon([[0, -10], [18, 0], [0, 10]]);
 }
 
 module contact_dot(label_color) {
@@ -269,11 +377,13 @@ module indicator_exploded() {
     color("gold", 0.9) translate([0, 0, box_h + 40]) indicator_lid();
 }
 
-if (view == "holder_exploded") holder_exploded();
-else if (view == "holder_section") holder_section();
+if (view == "contact_section") contact_section();
+else if (view == "contact_exploded") contact_exploded();
+else if (view == "belly_layout") belly_layout();
 else if (view == "pad") pad_view();
 else if (view == "indicator_exploded") indicator_exploded();
-else if (view == "print_holder") holder();
+else if (view == "print_contact_body") translate([0, 0, -plate_t]) contact_body();
+else if (view == "print_contact_cap") translate([0, 0, -z_ceil]) contact_cap();
 else if (view == "print_template") template();
 else if (view == "print_cut_guide") cut_guide();
 else if (view == "print_indicator_box") indicator_box();
