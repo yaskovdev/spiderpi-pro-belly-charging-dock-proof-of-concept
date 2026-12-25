@@ -195,12 +195,10 @@ module b_footprint() {
 }
 
 module contact_b_body() {
+    b_keys();
     difference() {
-        union() {
-            translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
-            b_keys();
-        }
-        translate([tunnel_x0, -tower_r - 1, plate_t]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t]);
+        translate([0, 0, plate_t]) linear_extrude(z_top - plate_t) b_footprint();
+        translate([tunnel_x0, -tower_r - 1, plate_t - eps]) cube([tunnel_x1 - tunnel_x0, 2 * tower_r + 2, tunnel_top - plate_t + eps]);
         translate([b_stem_x, 0, plate_t - eps]) cylinder(d = hex_af / cos(30), h = z_ceil - plate_t + eps, $fn = 6);
         translate([b_mount_x, 0, -eps]) cylinder(d = m3_clear, h = z_top + 1);
         for (sy = [-1, 1]) translate([b_stem_x - wire_slot_w / 2, sy > 0 ? 0 : -tower_r - 1, plate_t - eps])
