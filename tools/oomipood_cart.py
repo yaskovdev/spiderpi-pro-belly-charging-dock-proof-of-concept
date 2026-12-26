@@ -118,16 +118,25 @@ def main():
                 print(f"- {code}")
 
         wanted = set()
+        expected = {}
         for qty, url in items:
             page.goto(url, wait_until="domcontentloaded")
             code = product_code(page)
             wanted.add(code)
+            expected[code] = qty
             missing = qty - have.get(code, (0,))[0]
             if missing > 0:
                 add(page, missing)
                 print(f"+ {missing} × {code}")
 
-        have, total = cart(page)
+        # товары каталога TME появляются в корзине не сразу после ответа на добавление
+        for _ in range(10):
+            have, total = cart(page)
+            if all(have.get(c, (0,))[0] >= q for c, q in expected.items()):
+                break
+            page.wait_for_timeout(3000)
+        else:
+            print("Внимание: корзина так и не показала все добавленные товары, проверьте её через --show")
         print("Корзина после синхронизации:")
         print_cart(have, total)
         extra = [c for c in have if c not in wanted]
