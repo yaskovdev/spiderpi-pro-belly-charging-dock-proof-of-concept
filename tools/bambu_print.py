@@ -19,6 +19,7 @@ import json
 import os
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import tempfile
@@ -28,7 +29,8 @@ import zipfile
 STUDIO = "/Applications/BambuStudio.app/Contents"
 PROFILES = f"{STUDIO}/Resources/profiles/BBL"
 KEYCHAIN_SERVICE = "bambu-printer"
-CACHE = os.path.expanduser("~/.cache/bambu_print/printer.json")
+CACHE_DIR = os.path.expanduser("~/.cache/bambu_print")
+CACHE = f"{CACHE_DIR}/printer.json"
 # модель P1S в рассылке SSDP
 MODELS = {"C12": "Bambu Lab P1S", "C11": "Bambu Lab P1P", "BL-P001": "Bambu Lab X1 Carbon", "N2S": "Bambu Lab A1"}
 
@@ -215,6 +217,53 @@ class Mqtt:
                 for a in self.state.get("ams", {}).get("ams", []) for t in a.get("tray", []) if t.get("tray_type")]
 
 
+def snapshot(printer, code, path):
+    """Один кадр камеры: TLS на порту 6000, пакет авторизации, затем JPEG с 16-байтным заголовком."""
+    auth = struct.pack("<IIII", 0x40, 0x3000, 0, 0) + b"bblp".ljust(32, b"\0") + code.encode().ljust(32, b"\0")
+    with tls_context().wrap_socket(socket.create_connection((printer["ip"], 6000), 15),
+                                   server_hostname=printer["ip"]) as s:
+        s.sendall(auth)
+
+        def rx(n):
+            d = b""
+            while len(d) < n:
+                chunk = s.recv(n - len(d))
+                if not chunk:
+                    sys.exit("камера закрыла соединение")
+                d += chunk
+            return d
+
+        img = rx(struct.unpack("<I", rx(16)[:4])[0])
+    if not img.startswith(b"\xff\xd8"):
+        sys.exit("камера прислала не JPEG")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(img)
+    return path
+
+
+def watch_first_layer(printer, code, m, path):
+    """Ждёт конца первого слоя, следя за ошибками, и снимает стол. True, если ошибок не было."""
+    seen_running = False
+    while True:
+        s = m.state
+        if s.get("print_error") or s.get("hms"):
+            print(f"ошибка принтера: print_error={s.get('print_error')}, hms={s.get('hms')}")
+            snapshot(printer, code, path)
+            print(f"кадр: {path}")
+            return False
+        state = s.get("gcode_state")
+        seen_running |= state in ("PREPARE", "RUNNING")
+        if seen_running and state not in ("PREPARE", "RUNNING", "PAUSE"):
+            print(f"печать закончилась раньше второго слоя: {status(m)}")
+            return False
+        if state == "RUNNING" and (s.get("layer_num") or 0) >= 2:
+            snapshot(printer, code, path)
+            print(f"первый слой готов, кадр: {path}")
+            return True
+        time.sleep(10)
+
+
 def pick_tray(trays, filament, tray):
     if tray is not None:
         return tray
@@ -251,6 +300,10 @@ def main():
                     help="выровнять стол перед печатью (по умолчанию выключено: стол уже выровнен раньше)")
     ap.add_argument("--stop", action="store_true", help="остановить текущую печать и выйти")
     ap.add_argument("--watch", action="store_true", help="после запуска следить до конца печати")
+    ap.add_argument("--first-layer", action="store_true",
+                    help="дождаться конца первого слоя и снять стол камерой (можно и для уже идущей печати)")
+    ap.add_argument("--snapshot", nargs="?", const=f"{CACHE_DIR}/snapshot.jpg", metavar="ФАЙЛ",
+                    help="снять кадр камерой и выйти (по умолчанию %(const)s)")
     ap.add_argument("--keep", help="сохранить нарезанный .gcode.3mf сюда")
     a = ap.parse_args()
 
@@ -261,6 +314,11 @@ def main():
         print(f"{printer['name']} ({printer['ip']}): {status(m)}")
         print("AMS:", m.trays())
         return
+    if a.snapshot:
+        print(f"кадр: {snapshot(printer, code, a.snapshot)}")
+        return
+    if a.first_layer and not a.stl:
+        sys.exit(0 if watch_first_layer(printer, code, m, f"{CACHE_DIR}/first_layer.jpg") else 1)
     if a.stop:
         m.send({"print": {"sequence_id": "0", "command": "stop", "param": ""}})
         for _ in range(30):
@@ -310,6 +368,8 @@ def main():
         if m.state.get("gcode_state") in ("PREPARE", "RUNNING"):
             break
     print(f"запущено, слот AMS {slot}: {status(m)}")
+    if a.first_layer and not watch_first_layer(printer, code, m, f"{CACHE_DIR}/first_layer.jpg"):
+        sys.exit(1)
     while a.watch and m.state.get("gcode_state") in ("PREPARE", "RUNNING", "PAUSE"):
         time.sleep(30)
         print(status(m), flush=True)
