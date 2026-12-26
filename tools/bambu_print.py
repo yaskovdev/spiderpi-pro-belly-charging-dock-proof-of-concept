@@ -236,7 +236,7 @@ def main():
     ap.add_argument("--process", default="0.20mm Standard", help="профиль печати без «@BBL …»")
     ap.add_argument("--plate", default="Textured PEI Plate",
                     help="пластина: Textured PEI Plate, Hot Plate (гладкая PEI), Cool Plate, Engineering Plate")
-    ap.add_argument("--tray", type=int, help="слот AMS 0–3 (по умолчанию первый с этим пластиком)")
+    ap.add_argument("--tray", type=int, help="слот AMS 0–3, слева направо (по умолчанию первый с этим пластиком)")
     ap.add_argument("--dry-run", action="store_true", help="только нарезать")
     ap.add_argument("--no-start", action="store_true", help="загрузить на принтер, но не запускать")
     ap.add_argument("--status", action="store_true", help="показать состояние принтера и выйти")
