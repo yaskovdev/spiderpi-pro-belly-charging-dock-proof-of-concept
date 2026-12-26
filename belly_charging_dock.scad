@@ -87,8 +87,8 @@ bar_h = 2.5;
 // шпонка снизу во всю прорезь: зазор на сторону и высота (меньше толщины пластины)
 key_fit = 0.15;
 key_h = 1.8;
-// крышку башни держит саморез M2.5×12 в пластик; шестигранная пробка крышки не даёт ей провернуться
-cap_screw_pilot = 2.1;
+// крышку башни держит винт M2.5×12 сверху и гайка M2.5 в боковом пазу башни; шестигранная пробка крышки не даёт
+// ей провернуться
 cap_screw_clear = 2.9;
 cap_screw_len = 12;
 plug_h = 1;
@@ -130,14 +130,16 @@ b_body_top = z_ceil + plug_h;
 b_z_top = b_body_top + cap_t;
 b_hex_r = hex_af / 2 / cos(30);
 b_tower_x0 = b_stem_x - b_hex_r - tower_wall;
-b_screw_x = b_stem_x + b_hex_r + 1 + cap_screw_pilot / 2;
-b_tower_x1 = b_screw_x + cap_screw_pilot / 2 + 1.6;
+// гайка крышки гранью к каналу стержня, паз под неё открыт вправо
+b_screw_x = b_stem_x + b_hex_r + 1 + hex_af / 2;
+b_tower_x1 = b_screw_x + 3;
+b_trap_z = b_z_top - cap_screw_len + 0.5;
+b_trap_h = nut_h + 0.3;
 b_bar_x0 = b_mount_x - post_d / 2;
-b_screw_depth = cap_screw_len - cap_t + 1;
 assert(b_tower_x0 >= ribbon_w / 2 + 1, "башня B задевает шлейф");
 assert(b_mount_x + m3_nut_af / 2 / cos(30) <= -ribbon_w / 2 - 1, "гайка M3 B задевает шлейф");
 assert(bar_h + key_h + 0.5 <= ribbon_gap, "планка B со шпонкой не пролезет под шлейф");
-assert(b_body_top - b_screw_depth > z_floor, "саморез крышки B длинен");
+assert(b_trap_z > z_floor && b_trap_z + b_trap_h + 1 < b_body_top, "паз гайки крышки B не помещается в башне");
 assert(plate_t + bar_h + m3_nut_h <= b_m3_len && b_m3_len <= plate_t + bar_h + m3_nut_h + 5, "винт M3 B не той длины");
 assert(b_stem_x + stem_d / 2 <= slot_half + slot_w / 2 && b_mount_x - 1.5 >= -slot_half - slot_w / 2, "стержень или винт B не в прорези");
 assert(key_h < plate_t, "шпонка B длиннее толщины пластины");
@@ -218,7 +220,9 @@ module contact_b_body(keys = true) {
         translate([b_stem_x, 0, -eps]) cylinder(d = stem_clear, h = z_floor + eps);
         translate([b_stem_x, 0, z_floor]) cylinder(d = hex_af / cos(30), h = b_body_top, $fn = 6);
         translate([b_mount_x, 0, -eps]) cylinder(d = m3_clear, h = z_top);
-        translate([b_screw_x, 0, b_body_top - b_screw_depth]) cylinder(d = cap_screw_pilot, h = b_screw_depth + eps);
+        translate([b_screw_x, 0, b_trap_z - 1.5]) cylinder(d = cap_screw_clear, h = b_body_top);
+        translate([0, 0, b_trap_z]) linear_extrude(b_trap_h) hull() for (dx = [0, 10])
+            translate([b_screw_x + dx, 0]) rotate(30) circle(d = hex_af / cos(30), $fn = 6);
         for (sy = [-1, 1]) translate([b_stem_x - wire_slot_w / 2, sy > 0 ? 0 : -b_half - 1, z_floor])
             cube([wire_slot_w, b_half + 1, z_ceil - z_floor]);
     }
@@ -250,6 +254,10 @@ module contact_b_colored(cap = true) {
     if (cap) color("goldenrod") render() contact_b_cap();
 }
 
+module cap_nut() {
+    translate([b_screw_x, 0, b_trap_z + b_trap_h - nut_h]) rotate(30) nut();
+}
+
 module cap_screw() {
     color("silver") {
         cylinder(d = 4.5, h = 1.7);
@@ -278,6 +286,7 @@ module contact_b_assembly(dz = 0) {
     contact_b_colored();
     b_stem_parts(dz);
     translate([b_screw_x, 0, b_z_top]) cap_screw();
+    cap_nut();
     translate([b_mount_x, 0, 0]) {
         m3_screw(b_m3_len);
         translate([0, 0, plate_t + bar_h]) nut(m3_nut_af, m3_nut_h, 3);
@@ -421,6 +430,7 @@ module contact_b_section() {
         cut("#7aa") spring(z_nut_top + dz + core_d, z_ceil - z_nut_top - dz - core_d);
     }
     cut("silver") translate([b_screw_x, 0, b_z_top]) cap_screw();
+    cut("silver") cap_nut();
     translate([b_mount_x, 0, 0]) {
         cut("silver") m3_screw(b_m3_len);
         cut("silver") translate([0, 0, plate_t + bar_h]) nut(m3_nut_af, m3_nut_h, 3);
@@ -443,7 +453,7 @@ module contact_a_exploded() {
     for (sx = [-1, 1]) translate([sx * mount_dx, 0, z_top + 50]) nut(m3_nut_af, m3_nut_h, 3);
 }
 
-// B разнесён: башню собирают заранее (гайка, кольцо провода, пружина, крышка с саморезом), потом флажок задвигают
+// B разнесён: башню собирают заранее (гайка, кольцо провода, пружина, крышка; винт крышки в гайку в боковом пазу), потом флажок задвигают
 // планкой под шлейф, шпонку опускают в прорезь, снизу винт M3 и стержень.
 module contact_b_exploded() {
     lift = 30;
@@ -458,6 +468,7 @@ module contact_b_exploded() {
         }
         translate([0, 0, 32]) color("goldenrod") render() contact_b_cap();
         translate([b_screw_x, 0, b_z_top + 46]) cap_screw();
+        translate([14, 0, 0]) cap_nut();
         translate([b_mount_x, 0, plate_t + bar_h + 6]) nut(m3_nut_af, m3_nut_h, 3);
     }
     translate([b_stem_x, 0, -12]) stem();
