@@ -133,6 +133,10 @@ def slice_stls(stls, machine, process, filament, plate, overrides, workdir):
         sys.exit(f"нарезка не удалась (код {r.returncode}): {res.get('error_string', r.stderr[-500:])}")
     path = f"{workdir}/{out}"
     with zipfile.ZipFile(path) as z:
+        plates = [n for n in z.namelist() if n.startswith("Metadata/plate_") and n.endswith(".gcode")]
+        if len(plates) > 1:
+            sys.exit(f"детали не поместились на один стол (пластин: {len(plates)}), напечатана была бы только первая. "
+                     "Печатайте их отдельными запусками")
         gcode = z.read("Metadata/plate_1.gcode").decode(errors="ignore")
     info = {}
     for line in gcode.splitlines()[:400]:
