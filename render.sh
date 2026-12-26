@@ -22,4 +22,5 @@ render contact_b_exploded 900,1200 --camera=60,-80,50,0,0,20 --viewall -D 'view=
 render belly_layout 700,1000 --projection=ortho --camera=0,0,300,0,0,0 --viewall -D 'view="belly_layout"'
 render pad 1100,1000 --camera=0,-150,600,0,0,0 --viewall -D 'view="pad"'
 render pad_base 1200,900 --camera=0,0,0,40,0,0,480 -D 'view="pad_base"'
+render pad_exploded 1200,900 --camera=0,0,0,55,0,25,520 -D 'view="pad_exploded"'
 render indicator_exploded 1100,900 --camera=110,-150,130,0,0,25 --viewall -D 'view="indicator_exploded"'

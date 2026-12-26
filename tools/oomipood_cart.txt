@@ -7,6 +7,5 @@
 1 https://www.oomipood.ee/product/mn1604_drcl_1tk_patarei_krona_6lr61_9v_duracell_plus_power  # батарейка 9 В
 1 https://www.oomipood.ee/product/k_sc2_kruvide_komplekt_180tk_m2_5_m3  # винты и гайки M2.5, M3
 1 https://www.oomipood.ee/product/yt_06875_vedrude_komplekt_200tk_20_erinevat  # пружины
-1 https://www.oomipood.ee/product/kahepoolselt_juhtiv_vaskteip_25m_25mm_005mm  # медный скотч, 25 мм
 1 https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee  # провод чёрный, метр
 1 https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me  # провод синий, метр

@@ -3,7 +3,7 @@
 // изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_indicator_box, print_indicator_lid]
+view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, pad_exploded, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_pad_disc, print_pad_ring, print_indicator_box, print_indicator_lid]
 
 // цвета на картинках
 plate_col = "#6b6b6b";
@@ -27,33 +27,43 @@ pair_dy = 7.19;
 // пластина пуза: ширина, длина
 plate_size = [143, 222.6];
 
-/* [Коврик: напечатанный круг, сверху медный скотч] */
-// основа: Ø250 помещается на стол P1S. Скотч покрывает её до края, так что кольцо (−) кончается на краю, а допуск
-// e = радиус основы − R
+/* [Коврик: напечатанная основа с гнёздами, в них вкладыши, обёрнутые фольгой] */
+// основа: Ø250 помещается на стол P1S. В центре гнездо под диск (+), вокруг гребень основы — изолирующий зазор, снаружи
+// гнездо под кольцо (−) до самого края. Вкладыши обёрнуты кухонной фольгой и вдавлены в гнёзда: верх фольги вровень с
+// гребнем. Кольцо кончается на краю основы, поэтому допуск e = радиус основы − R
 pad_d = 250;
-pad_h = 1.6;
-// медный скотч с токопроводящим клеем
-tape_t = 0.05;
-// канавки по границам изолирующего зазора: нож идёт по ним, когда режут скотч
-groove_w = 0.8;
-groove_d = 0.4;
-// провода снизу: отверстие, от него канал к краю основы; зачищенная жила (у AWG26 Ø0,4) лежит сверху в пазу под скотчем
-pad_wire_hole_d = 1.4;
-pad_channel_w = 1.6;
-pad_channel_d = 1.0;
-core_pocket = [10, 1.2, 0.4];
+// толщина коврика; её ограничивают головки винтов M3 крепления A (висят над диском и зазором) и длина стержня
+pad_h = 3.0;
+// наименьший просвет между головками винтов M3 A и ковриком, когда робот лёг
+m3_head_clear = 1.0;
+// дно гнёзд; фольга (сверху и снизу вкладыша)
+pocket_floor = 1.7;
+foil_t = 0.02;
+// зазор вкладыша в гнезде на сторону (фольга и её складки дают натяг) и фаска верхней кромки вкладыша
+insert_fit = 0.15;
+insert_chamfer = 0.5;
+// провод в пазу в дне гнезда от края основы; у вкладыша паз мелеет: там зачищенная жила, её прижимает фольга снизу вкладыша
+wire_groove_w = 1.4;
+wire_groove_d = 1.15;
+core_pocket_l = 10;
+core_pocket_d = 0.25;
+// отверстия, чтобы выдавить диск снизу; кольцо поддевают с края
+push_hole_d = 5;
 // наименьший зазор между головкой контакта и чужой площадкой
 min_gap = 5;
 
 /* [Контакт: винт M2.5 с полукруглой головкой куполом вниз, гайка M2.5] */
 stem_d = 2.5;
 stem_clear = 2.9;
-stem_len = 19;
+// винт M2.5×19 из набора, укороченный до stem_len (наверните гайку, отпилите, сверните гайку — она поправит резьбу).
+// Чем толще коврик, тем короче стержень: верх стержня у лёжащего робота не должен дойти до крышки
+stem_len = 16;
 head_d = 5.0;
 head_h = 1.7;
 nut_af = 5.0;
 nut_h = 2.0;
-// на сколько купол в покое ниже пола: на столько пружина сожмётся, когда робот ляжет
+// на сколько купол в покое ниже верха коврика: на столько пружина сожмётся, когда робот ляжет на коврик. Вне коврика
+// купол висит над полом на pad_h − overtravel
 overtravel = 2.5;
 // наибольший ход, на который рассчитано место над винтом
 max_stroke = 4.5;
@@ -118,7 +128,8 @@ eps = 0.01;
 contact_spacing = norm([b_stem_x, slot_b_y - slot_a_y]);
 z_floor = plate_t + floor_t;
 z_nut_top = z_floor + nut_h;
-head_rest = -(belly_gap + overtravel) + head_h;
+pad_top = pad_h;
+head_rest = -(belly_gap - pad_top + overtravel) + head_h;
 stem_top = head_rest + stem_len;
 z_ceil = max(stem_top + max_stroke + 0.5, z_nut_top + 6);
 spring_rest = z_ceil - z_nut_top;
@@ -130,13 +141,10 @@ pad_tolerance = pad_d / 2 - contact_spacing;
 disc_r = pad_tolerance;
 ring_in = contact_spacing - pad_tolerance;
 ring_out = pad_d / 2;
-// верх скотча над полом; ноги лежащего робота за краем коврика, поэтому купол поднимается ещё и на эту толщину
-pad_top = pad_h + tape_t;
-// отверстия для проводов: диска — посередине его радиуса, кольца — на 10 мм за зазором; каналы от них идут к −x
-disc_hole = [-disc_r / 2, 0];
-ring_hole = [-(ring_in + 10), 6];
-// канал провода диска проходит под канавками: над ним канавки прерваны
-groove_break = pad_channel_w + 2;
+insert_h = pad_h - pocket_floor - 2 * foil_t;
+// провод диска идёт от края (−x) под кольцом и по прорези в гребне, провод кольца — от края на ring_wire_y
+ring_wire_y = 8;
+push_holes = [[disc_r / 2, disc_r / 2], [disc_r / 2, -disc_r / 2]];
 
 assert(stem_top >= z_nut_top, "стержень короток: гайка не наживится целиком");
 assert(stem_top + overtravel < z_ceil, "стержень упрётся в крышку, когда робот ляжет");
@@ -172,19 +180,21 @@ assert(plate_t + bar_h + m3_nut_h <= m3_len && m3_len <= plate_t + bar_h + m3_nu
 assert(b_stem_x + stem_d / 2 <= slot_half + slot_w / 2 && b_mount_x - 1.5 >= -slot_half - slot_w / 2, "стержень или винт B не в прорези");
 assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
        str("допуск велик для такого R: e не больше ", (contact_spacing - head_r - min_gap) / 2, " мм"));
-assert(overtravel + pad_top <= max_stroke, "коврик толст: купол поднимется больше max_stroke");
-assert(pad_channel_d + 0.4 <= pad_h && groove_d + 0.4 <= pad_h && core_pocket[2] + 0.4 <= pad_h, "основа коврика тонка");
-assert(ring_hole[1] - disc_hole[1] >= pad_channel_w + 2, "каналы проводов слились");
+assert(overtravel <= max_stroke, "купол поднимется больше max_stroke");
+assert(pad_h - overtravel >= 0, "вне коврика купол сожмётся о пол сильнее");
+assert(pad_top + m3_head_clear <= belly_gap - m3_head_h, "коврик толст: заденет головки винтов M3 крепления A");
+assert(pocket_floor - wire_groove_d >= 0.4 && insert_h >= 1, "дно гнезда или вкладыш тонки");
+assert(ring_wire_y >= wire_groove_w + 2, "пазы проводов слились");
 
 echo(str("контакт: башня выше пластины на ", z_top - plate_t, " мм; пружина в покое ", spring_rest, " мм, лёжа ",
-         spring_rest - overtravel - pad_top, " мм (ноги за краем коврика), наружный Ø ≤ ", spring_od_max, "; башня A x ", a_tower_x0, "…", a_tower_x1,
-         ", y ±", a_half, "; купол ниже пластины на ", belly_gap + overtravel, " мм"));
+         spring_rest - overtravel, " мм (на коврике; вне его купол над полом на ", pad_h - overtravel, " мм), наружный Ø ≤ ", spring_od_max, "; башня A x ", a_tower_x0, "…", a_tower_x1,
+         ", y ±", a_half, "; купол ниже пластины на ", belly_gap - pad_top + overtravel, " мм"));
 echo(str("контакт B: башня x ", b_tower_x0, "…", b_tower_x1, ", выше пластины на ", z_top - plate_t, " мм; планка ",
          bar_h, " мм + шпонка ", key_h, " мм под шлейфом на ", ribbon_gap, " мм; проём для шлейфа x ", b_mount_x + m3_nut_af / 2 / cos(30),
          "…", b_tower_x0));
 echo(str("коврик: R ", contact_spacing, ", диск r ", disc_r, ", зазор до r ", ring_in, ", кольцо до r ", ring_out, " (Ø",
          2 * ring_out, "); допуск ±", pad_tolerance, " мм, наибольший при этом R: ±",
-         (contact_spacing - head_r - min_gap) / 2, "; купол поднимется на ", overtravel + pad_top, " мм"));
+         (contact_spacing - head_r - min_gap) / 2, "; толщина ", pad_h, ", вкладыши ", insert_h, " мм"));
 
 module plan(x0, x1, half) {
     translate([x0, -half]) offset(r = 1) offset(delta = -1) square([x1 - x0, 2 * half]);
@@ -392,12 +402,13 @@ module contact_a_assembly(dz = 0) {
     }
 }
 
-// Коврик: напечатанная основа и медный скотч на ней. z = 0 — пол.
+// Коврик: основа и вкладыши в фольге. z = 0 — пол.
 module pad() {
     color("#9fcf6a") pad_base();
-    color("#c87533") translate([0, 0, pad_h]) linear_extrude(tape_t) {
-        circle(r = disc_r, $fn = 128);
-        annulus(ring_in, ring_out);
+    // фольга тонка, на картинке её цвет у вкладышей
+    color("#c8ccd0") translate([0, 0, pocket_floor + foil_t]) {
+        pad_disc();
+        pad_ring();
     }
 }
 
@@ -408,32 +419,56 @@ module annulus(r1, r2) {
     }
 }
 
-// Основа коврика: круг с канавками для ножа по границам зазора, отверстия для проводов, снизу каналы к краю (−x),
-// сверху мелкие пазы для зачищенных жил: жила диска к центру, жила кольца к краю.
+// Вкладыш с фаской по верхней кромке: 2D-контур, обе кромки (у кольца и внутренняя) скошены.
+module insert(r1, r2) {
+    c = insert_chamfer;
+    rotate_extrude($fn = 360) polygon([[r1, 0], [r2, 0], [r2, insert_h - c], [r2 - c, insert_h],
+                                       [r1 + (r1 > 0 ? c : 0), insert_h], [r1, insert_h - (r1 > 0 ? c : 0)]]);
+}
+
+module pad_disc() {
+    insert(0, disc_r - insert_fit - foil_t);
+}
+
+module pad_ring() {
+    insert(ring_in + insert_fit + foil_t, ring_out);
+}
+
+// Основа: гнёзда под вкладыши, между ними гребень (зазор). В дне пазы проводов от края (−x): провод диска идёт под кольцом
+// и по прорези в гребне, провод кольца — на ring_wire_y. У конца паза мелкое ложе под зачищенную жилу.
 module pad_base() {
+    z_groove = pocket_floor - wire_groove_d;
     difference() {
         cylinder(d = pad_d, h = pad_h, $fn = 360);
-        translate([0, 0, pad_h - groove_d]) linear_extrude(groove_d + eps) difference() {
-            for (r = [disc_r, ring_in]) annulus(r - groove_w / 2, r + groove_w / 2);
-            translate([-pad_d, -groove_break / 2]) square([pad_d, groove_break]);
+        translate([0, 0, pocket_floor]) {
+            cylinder(r = disc_r, h = pad_h, $fn = 360);
+            linear_extrude(pad_h) annulus(ring_in, pad_d);
         }
-        for (h = [disc_hole, ring_hole]) {
-            translate([h[0], h[1], -eps]) cylinder(d = pad_wire_hole_d, h = pad_h + 2 * eps, $fn = 16);
-            translate([-pad_d / 2 - 1, h[1] - pad_channel_w / 2, -eps]) cube([pad_d / 2 + 1 + h[0], pad_channel_w, pad_channel_d + eps]);
-        }
-        translate([disc_hole[0], disc_hole[1] - core_pocket[1] / 2, pad_h - core_pocket[2]])
-            cube([core_pocket[0], core_pocket[1], core_pocket[2] + eps]);
-        translate([ring_hole[0] - core_pocket[0], ring_hole[1] - core_pocket[1] / 2, pad_h - core_pocket[2]])
-            cube([core_pocket[0], core_pocket[1], core_pocket[2] + eps]);
+        // провод диска: от края до гнезда диска, затем ложе жилы к центру
+        translate([-pad_d / 2 - 1, -wire_groove_w / 2, z_groove]) cube([pad_d / 2 + 1 - disc_r + 1, wire_groove_w, pad_h]);
+        translate([-disc_r, -wire_groove_w / 2, pocket_floor - core_pocket_d]) cube([core_pocket_l, wire_groove_w, 1]);
+        // провод кольца: от края до ложа у внутренней кромки кольца
+        x1 = -(ring_in + 1 + core_pocket_l);
+        translate([-pad_d / 2 - 1, ring_wire_y - wire_groove_w / 2, z_groove]) cube([x1 + pad_d / 2 + 1, wire_groove_w, pad_h]);
+        translate([x1 - eps, ring_wire_y - wire_groove_w / 2, pocket_floor - core_pocket_d]) cube([core_pocket_l, wire_groove_w, 1]);
+        for (h = push_holes) translate([h[0], h[1], -eps]) cylinder(d = push_hole_d, h = pad_h);
     }
 }
 
-// Кусок коврика под контактом в разрезе: основа и скотч на полу.
+// Кусок коврика под контактом в разрезе: основа и вкладыш в фольге на полу.
 module pad_piece() {
     translate([-25, -15, -belly_gap]) {
-        cut("#9fcf6a") cube([50, 30, pad_h]);
-        cut("#c87533") translate([0, 0, pad_h]) cube([50, 30, tape_t]);
+        cut("#9fcf6a") cube([50, 30, pocket_floor]);
+        cut("#c8ccd0") translate([0, 0, pocket_floor]) cube([50, 30, pad_h - pocket_floor]);
+        cut("#e9d8a6") translate([0, 0, pocket_floor + foil_t]) cube([50, 30, insert_h]);
     }
+}
+
+// Коврик разнесён: основа, вкладыши над гнёздами.
+module pad_exploded() {
+    color("#9fcf6a") pad_base();
+    color("#e9d8a6") translate([0, 0, 25]) pad_disc();
+    color("#e9d8a6") translate([0, 0, 15]) pad_ring();
 }
 
 module cut(c) {
@@ -443,9 +478,9 @@ module cut(c) {
     }
 }
 
-// Разрез A по оси прорези: робот лёг, ноги за краем коврика, пружина сжата на overtravel + толщину коврика.
+// Разрез A по оси прорези: робот лёг на коврик (ноги за его краем), пружина сжата на overtravel.
 module contact_a_section() {
-    dz = overtravel + pad_top;
+    dz = overtravel;
     cut(plate_col) plate_piece();
     cut("gold") contact_a_body();
     cut("goldenrod") contact_a_cap();
@@ -465,7 +500,7 @@ module contact_a_section() {
 
 // Разрез B по оси прорези: робот лёг, шлейф проходит над планкой.
 module contact_b_section() {
-    dz = overtravel + pad_top;
+    dz = overtravel;
     cut(plate_col) plate_piece(pair = false);
     cut(ribbon_col) ribbon();
     cut("gold") contact_b_body();
@@ -625,11 +660,14 @@ else if (view == "contact_b_exploded") contact_b_exploded();
 else if (view == "belly_layout") belly_layout();
 else if (view == "pad") pad_view();
 else if (view == "pad_base") color("#9fcf6a") pad_base();
+else if (view == "pad_exploded") pad_exploded();
 else if (view == "indicator_exploded") indicator_exploded();
 else if (view == "print_contact_a_body") translate([0, 0, a_half]) rotate([90, 0, 0]) contact_a_body();
 else if (view == "print_contact_a_cap") translate([0, 0, z_top]) rotate([180, 0, 0]) contact_a_cap();
 else if (view == "print_contact_b_body") translate([0, 0, b_half]) rotate([90, 0, 0]) contact_b_body();
 else if (view == "print_contact_b_cap") translate([0, 0, z_top]) rotate([180, 0, 0]) contact_b_cap();
 else if (view == "print_pad_base") pad_base();
+else if (view == "print_pad_disc") pad_disc();
+else if (view == "print_pad_ring") pad_ring();
 else if (view == "print_indicator_box") indicator_box();
 else if (view == "print_indicator_lid") translate([0, 0, wall]) rotate([180, 0, 0]) indicator_lid();
