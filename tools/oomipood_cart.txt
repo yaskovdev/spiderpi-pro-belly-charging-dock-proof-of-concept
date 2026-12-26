@@ -10,4 +10,8 @@
 1 https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee  # провод чёрный, метр
 1 https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me  # провод синий, метр
 100 https://www.oomipood.ee/kataloog/tme/toode?sku=TTJYMy9EOTY1Qg  # винт M2×3 DIN 965, крепление вкладышей коврика (под заказ, продаётся по 100)
-100 https://www.oomipood.ee/kataloog/tme/toode?sku=TTIvRDkzNC1BNA  # гайка M2 DIN 934 (под заказ, продаётся по 100)
+600 https://www.oomipood.ee/kataloog/tme/toode?sku=TTIvRDQzOS1BMg==  # тонкая гайка M2 DIN 439, 0,95 мм (под заказ, от 600 шт.)
+
+# Убрать из корзины: минус и код товара (Tootekood)
+- M2/D934-A4      # обычная гайка M2: гнездо рассчитано на тонкую
+- OKYN-V05525-25  # медная лента: вкладыши обёрнуты фольгой

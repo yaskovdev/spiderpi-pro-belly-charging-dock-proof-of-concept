@@ -2,7 +2,8 @@
 """Fill the Oomipood cart from a list, in Microsoft Edge driven by Playwright. Never places an order.
 
 Adds only what is missing: if the cart already has an item, only the difference
-is added. Items in the cart that are not in the list are reported, not removed.
+is added. Lines "- CODE" remove the item with that product code (Tootekood).
+Other items in the cart that are not in the list are reported, not removed.
 
 The Edge profile lives in ~/.cache/oomipood_playwright, so the login survives
 between runs. The first time, run with --login and log in in the opened window.
@@ -27,16 +28,19 @@ DEFAULT_LIST = Path(__file__).with_name("oomipood_cart.txt")
 
 
 def read_list(path):
-    items = []
+    items, remove = [], []
     for n, line in enumerate(Path(path).read_text().splitlines(), 1):
         line = line.split("#", 1)[0].strip()
         if not line:
+            continue
+        if line.startswith("-"):
+            remove.append(line[1:].strip())
             continue
         qty, url = line.split(maxsplit=1)
         if not url.startswith((SITE + "/product/", SITE + "/kataloog/")):
             sys.exit(f"{path}:{n}: ожидалась ссылка на товар {SITE}/product/… или {SITE}/kataloog/…")
         items.append((int(qty), url.strip()))
-    return items
+    return items, remove
 
 
 def logged_in(page):
@@ -67,8 +71,15 @@ def product_code(page):
 def add(page, qty):
     page.fill("input[name=quantity]", str(qty))
     button = page.locator("button.add-to-cart.flex-grow-1").first
-    with page.expect_response(lambda r: r.request.method == "POST" and ("cart" in r.url or "tme/add" in r.url), timeout=15000):
+    with page.expect_response(lambda r: r.request.method == "POST" and ("cart/add" in r.url or "tme/add" in r.url), timeout=15000):
         button.click()
+
+
+def remove(page, code):
+    page.goto(CART, wait_until="domcontentloaded")
+    row = page.locator("div.product-item").filter(has_text=f"Tootekood: {code}").first
+    with page.expect_response(lambda r: r.request.method == "POST" and "cart/remove" in r.url, timeout=15000):
+        row.locator("button.button-remove").click()
 
 
 def main():
@@ -100,8 +111,14 @@ def main():
             ctx.close()
             return
 
+        items, unwanted = read_list(args.list)
+        for code in unwanted:
+            if code in have:
+                remove(page, code)
+                print(f"- {code}")
+
         wanted = set()
-        for qty, url in read_list(args.list):
+        for qty, url in items:
             page.goto(url, wait_until="domcontentloaded")
             code = product_code(page)
             wanted.add(code)

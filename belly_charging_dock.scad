@@ -32,28 +32,32 @@ plate_size = [143, 222.6];
 // гнездо под кольцо (−) до самого края. Вкладыши обёрнуты кухонной фольгой и лежат в гнёздах: верх фольги вровень с
 // гребнем; каждый вкладыш притянут винтами M2 с потайной головкой к гайкам в дне. Кольцо кончается на краю основы, поэтому допуск e = радиус основы − R
 pad_d = 250;
+// слой печати и сопло: высоты в основе коврика кратны слою, стенки не тоньше сопла
+layer_h = 0.2;
+nozzle_d = 0.4;
 // толщина коврика; её ограничивают головки винтов M3 крепления A (висят над диском и зазором) и длина стержня
 pad_h = 3.0;
 // наименьший просвет между головками винтов M3 A и ковриком, когда робот лёг
 m3_head_clear = 1.0;
 // дно гнёзд; фольга (сверху и снизу вкладыша)
-pocket_floor = 1.9;
+pocket_floor = 2.0;
 foil_t = 0.02;
 // зазор вкладыша в гнезде на сторону и фаска верхней кромки вкладыша
 insert_fit = 0.15;
 insert_chamfer = 0.5;
 // провод в пазу в дне гнезда от края основы до гайки винта вкладыша
 wire_groove_w = 1.4;
-wire_groove_d = 1.15;
-// винт M2 с потайной головкой (DIN 965) сквозь вкладыш и фольгу, головка вровень с верхом; гайка M2 в сквозном
-// шестигранном гнезде в дне. Кольцо зачищенной жилы лежит на гайке: затянутый винт зажимает его между гайкой и
-// вкладышем, ток идёт по гайке и винту к фольге сверху. Верх гайки ниже дна гнезда на core_gap — место под жилу
+wire_groove_d = 1.2;
+// винт M2 с потайной головкой (DIN 965) сквозь вкладыш и фольгу, головка вровень с верхом; тонкая гайка M2 (DIN 439)
+// в шестигранном гнезде, открытом снизу: затянутый винт прижимает её к перемычке дна и тем притягивает вкладыш к основе.
+// Кольцо зачищенной жилы лежит вокруг винта в выемке глубиной core_gap и зажато между дном и фольгой снизу вкладыша
 insert_screw_len = 3;
 insert_screw_head_d = 3.8;
 insert_screw_clear = 2.4;
 m2_nut_af = 4;
-m2_nut_h = 1.6;
-core_gap = 0.3;
+m2_nut_h = 0.95;
+core_gap = 0.4;
+core_recess_d = 6.4;
 // наименьший зазор между головкой контакта и чужой площадкой
 min_gap = 5;
 
@@ -146,7 +150,8 @@ pad_tolerance = pad_d / 2 - contact_spacing;
 disc_r = pad_tolerance;
 ring_in = contact_spacing - pad_tolerance;
 ring_out = pad_d / 2;
-insert_h = pad_h - pocket_floor - 2 * foil_t;
+// вкладыш кратен слою: фольга выступает над гребнем на 2 × foil_t
+insert_h = round((pad_h - pocket_floor) / layer_h) * layer_h;
 // провод диска идёт от края (−x) под кольцом и по прорези в гребне, провод кольца — от края на ring_wire_y
 ring_wire_y = 8;
 // винты: диска — в центре, кольца — три у внутренней кромки, первый на пазу своего провода
@@ -154,7 +159,7 @@ ring_screw_r = ring_in + 6;
 ring_screw_a0 = 180 - asin(ring_wire_y / ring_screw_r);
 disc_screws = [[0, 0]];
 ring_screws = [for (k = [0 : 2]) ring_screw_r * [cos(ring_screw_a0 + 120 * k), sin(ring_screw_a0 + 120 * k)]];
-m2_nut_top = pocket_floor - core_gap;
+nut_pocket_h = ceil(m2_nut_h / layer_h) * layer_h;
 
 assert(stem_top >= z_nut_top, "стержень короток: гайка не наживится целиком");
 assert(stem_top + overtravel < z_ceil, "стержень упрётся в крышку, когда робот ляжет");
@@ -195,9 +200,12 @@ assert(pad_h - overtravel >= 0, "вне коврика купол сожмётс
 assert(pad_top + m3_head_clear <= belly_gap - m3_head_h, "коврик толст: заденет головки винтов M3 крепления A");
 assert(pocket_floor - wire_groove_d >= 0.4 && insert_h >= 0.9, "дно гнезда или вкладыш тонки");
 assert(ring_wire_y - wire_groove_w / 2 - (m2_nut_af / 2 + fit) / cos(30) >= 2, "паз провода диска задевает гайку кольца");
-assert(m2_nut_top - m2_nut_h >= -eps, "гайка M2 не помещается в дне");
+assert(pocket_floor - core_gap - nut_pocket_h >= 3 * layer_h - eps, "перемычка над гайкой M2 тоньше трёх слоёв");
+assert(core_recess_d / 2 - 0.2 - (m2_nut_af / 2 + fit) / cos(30) >= nozzle_d, "паз провода почти сливается с гнездом гайки");
+assert(len([for (h = [pad_h, pocket_floor, pocket_floor - wire_groove_d, pocket_floor - core_gap, nut_pocket_h])
+                if (abs(h / layer_h - round(h / layer_h)) > 0.01) h]) == 0, "высоты основы коврика не кратны слою");
 assert(pad_h - insert_screw_len >= -eps, "винт вкладыша вылезет снизу коврика");
-assert(m2_nut_top - max(pad_h - insert_screw_len, m2_nut_top - m2_nut_h) >= 1.2, "винт вкладыша мало заходит в гайку");
+assert(pad_h - insert_screw_len <= nut_pocket_h - m2_nut_h, "винт вкладыша не проходит гайку насквозь");
 assert(insert_h >= (insert_screw_head_d - insert_screw_clear) / 2 + 0.1, "вкладыш тоньше конуса головки винта");
 
 echo(str("контакт: башня выше пластины на ", z_top - plate_t, " мм; пружина в покое ", spring_rest, " мм, лёжа ",
@@ -462,8 +470,9 @@ module pad_ring() {
     }
 }
 
-// Основа: гнёзда под вкладыши, между ними гребень (зазор). В дне сквозные шестигранные гнёзда гаек M2 и пазы проводов
-// от края (−x) к гайкам: провод диска идёт под кольцом и по прорези в гребне, провод кольца — на ring_wire_y.
+// Основа: гнёзда под вкладыши, между ними гребень (зазор). В дне снизу шестигранные гнёзда тонких гаек M2, сверху над
+// ними выемки под кольцо жилы; к выемкам от края (−x) идут пазы проводов: провод диска под кольцом и по прорези в гребне,
+// провод кольца — на ring_wire_y.
 module pad_base() {
     z_groove = pocket_floor - wire_groove_d;
     nut_r = (m2_nut_af / 2 + fit) / cos(30);
@@ -473,9 +482,14 @@ module pad_base() {
             cylinder(r = disc_r, h = pad_h, $fn = 360);
             linear_extrude(pad_h) annulus(ring_in, pad_d);
         }
-        translate([-pad_d / 2 - 1, -wire_groove_w / 2, z_groove]) cube([pad_d / 2 + 1, wire_groove_w, pad_h]);
-        translate([-pad_d / 2 - 1, ring_wire_y - wire_groove_w / 2, z_groove]) cube([pad_d / 2 + 1 + ring_screws[0][0], wire_groove_w, pad_h]);
-        for (p = concat(disc_screws, ring_screws)) translate([p[0], p[1], -eps]) rotate(30) cylinder(r = nut_r, h = pad_h, $fn = 6);
+        translate([-pad_d / 2 - 1, -wire_groove_w / 2, z_groove]) cube([pad_d / 2 + 1 - core_recess_d / 2 + 0.2, wire_groove_w, pad_h]);
+        translate([-pad_d / 2 - 1, ring_wire_y - wire_groove_w / 2, z_groove])
+            cube([pad_d / 2 + 1 + ring_screws[0][0] - core_recess_d / 2 + 0.2, wire_groove_w, pad_h]);
+        for (p = concat(disc_screws, ring_screws)) translate(p) {
+            translate([0, 0, -eps]) rotate(30) cylinder(r = nut_r, h = nut_pocket_h + eps, $fn = 6);
+            cylinder(d = insert_screw_clear, h = 3 * pad_h, center = true, $fn = 24);
+            translate([0, 0, pocket_floor - core_gap]) cylinder(d = core_recess_d, h = pad_h, $fn = 48);
+        }
     }
 }
 
@@ -490,7 +504,7 @@ module m2_screw() {
 module insert_screws() {
     for (p = concat(disc_screws, ring_screws)) translate(p) {
         translate([0, 0, pad_h - insert_screw_len]) m2_screw();
-        translate([0, 0, m2_nut_top - m2_nut_h]) rotate(30) nut(m2_nut_af, m2_nut_h, 2);
+        translate([0, 0, nut_pocket_h - m2_nut_h]) rotate(30) nut(m2_nut_af, m2_nut_h, 2);
     }
 }
 
