@@ -9,3 +9,5 @@
 1 https://www.oomipood.ee/product/yt_06875_vedrude_komplekt_200tk_20_erinevat  # пружины
 1 https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee  # провод чёрный, метр
 1 https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me  # провод синий, метр
+100 https://www.oomipood.ee/kataloog/tme/toode?sku=TTJYMy9EOTY1Qg  # винт M2×3 DIN 965, крепление вкладышей коврика (под заказ, продаётся по 100)
+100 https://www.oomipood.ee/kataloog/tme/toode?sku=TTIvRDkzNC1BNA  # гайка M2 DIN 934 (под заказ, продаётся по 100)

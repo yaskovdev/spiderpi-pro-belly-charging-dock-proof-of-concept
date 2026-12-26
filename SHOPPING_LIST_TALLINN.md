@@ -33,6 +33,7 @@ python3 tools/oomipood_cart.py --show    # показать корзину
   | гайка M3 — к винтам крепления | 2 | 1 | 3 |
 
 - [ ] [Набор пружин Yato YT-06875, 200 шт.](https://www.oomipood.ee/product/yt_06875_vedrude_komplekt_200tk_20_erinevat) — 9,00 €, если не найдутся подходящие пружины от шариковых ручек. Нужны 2 пружины сжатия (по одной на A и B), наружным Ø ≤ 5 мм, внутренним ≥ 2,8 мм, длиной 14–16 мм. Было 9 шт. на Peterburi tee.
+- [ ] [Винт M2×3 с потайной головкой, DIN 965 (KRAFTBERG M2X3/D965B)](https://www.oomipood.ee/kataloog/tme/toode?sku=TTJYMy9EOTY1Qg) и [гайка M2 DIN 934, A4 (M2/D934-A4)](https://www.oomipood.ee/kataloog/tme/toode?sku=TTIvRDkzNC1BNA) — по 4 шт. на коврик. Каталог TME: продаются по 100 шт., около 3 € за сотню, под заказ (обещали к 7 января). Гайки M2 по одной есть в [POLT24](https://polt24.ee/et/kuuskantmutrid/277-din934-m2-kuuskantmutter-a2.html).
 - [ ] Плотная кухонная фольга для гриля, 30 см (например, «grillfoolium» в Rimi или Prisma) — вкладыши коврика обёрнуты ею; на один коврик нужно меньше метра.
 - [ ] Провод 0,14 мм², двух цветов, по 1 м: [чёрный](https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee), [синий](https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me) — 0,50 € за метр
 

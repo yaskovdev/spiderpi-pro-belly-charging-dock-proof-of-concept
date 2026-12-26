@@ -33,8 +33,8 @@ def read_list(path):
         if not line:
             continue
         qty, url = line.split(maxsplit=1)
-        if not url.startswith(SITE + "/product/"):
-            sys.exit(f"{path}:{n}: ожидалась ссылка на товар {SITE}/product/…")
+        if not url.startswith((SITE + "/product/", SITE + "/kataloog/")):
+            sys.exit(f"{path}:{n}: ожидалась ссылка на товар {SITE}/product/… или {SITE}/kataloog/…")
         items.append((int(qty), url.strip()))
     return items
 
@@ -67,7 +67,7 @@ def product_code(page):
 def add(page, qty):
     page.fill("input[name=quantity]", str(qty))
     button = page.locator("button.add-to-cart.flex-grow-1").first
-    with page.expect_response(lambda r: r.request.method == "POST" and "cart" in r.url, timeout=15000):
+    with page.expect_response(lambda r: r.request.method == "POST" and ("cart" in r.url or "tme/add" in r.url), timeout=15000):
         button.click()
 
 
