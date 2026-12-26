@@ -103,7 +103,7 @@ def flatten(idx, sub, name):
     return out
 
 
-def slice_stls(stls, machine, process, filament, plate, workdir):
+def slice_stls(stls, machine, process, filament, plate, overrides, workdir):
     idx = load_profiles()
     paths = []
     for sub, name in (("machine", machine), ("process", process), ("filament", filament)):
@@ -112,6 +112,7 @@ def slice_stls(stls, machine, process, filament, plate, workdir):
         if sub == "process":
             # иначе Bambu Studio берёт Cool Plate и греет стол до 35°
             d["curr_bed_type"] = plate
+            d.update(overrides)
         json.dump(d, open(p, "w"))
         paths.append(p)
     out = "print.gcode.3mf"
@@ -239,6 +240,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="только нарезать")
     ap.add_argument("--no-start", action="store_true", help="загрузить на принтер, но не запускать")
     ap.add_argument("--status", action="store_true", help="показать состояние принтера и выйти")
+    ap.add_argument("--set", action="append", default=[], metavar="КЛЮЧ=ЗНАЧЕНИЕ",
+                    help="переопределить настройку профиля печати, например sparse_infill_density=100%%")
     ap.add_argument("--level", action="store_true",
                     help="выровнять стол перед печатью (по умолчанию выключено: стол уже выровнен раньше)")
     ap.add_argument("--stop", action="store_true", help="остановить текущую печать и выйти")
@@ -271,7 +274,7 @@ def main():
     suffix = "" if nozzle == "0.4" else f" {nozzle} nozzle"
     with tempfile.TemporaryDirectory() as wd:
         path, info = slice_stls([os.path.abspath(p) for p in a.stl], f"{model} {nozzle} nozzle",
-                                f"{a.process} @BBL {process_printer}", f"{a.filament} @BBL {process_printer}{suffix}", a.plate, wd)
+                                f"{a.process} @BBL {process_printer}", f"{a.filament} @BBL {process_printer}{suffix}", a.plate, dict(kv.split("=", 1) for kv in a.set), wd)
         print(f"нарезано: {', '.join(os.path.basename(p) for p in a.stl)} — {info.get('время')}, {info.get('граммы')} г")
         if a.keep:
             subprocess.run(["cp", path, a.keep], check=True)
