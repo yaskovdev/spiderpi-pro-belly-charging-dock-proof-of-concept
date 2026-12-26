@@ -8,7 +8,16 @@
 
 Всё было в наличии в магазине на Peterburi tee. Минимальная сумма заказа в e-shop — 8 €, в магазине её нет.
 
-- [ ] [Диод 1N4007](https://www.oomipood.ee/product/search?q=1N4007) — 0,50 €
+Корзину e-shop можно собрать скриптом: список лежит в [tools/oomipood_cart.txt](tools/oomipood_cart.txt), скрипт открывает Edge через Playwright и докладывает в корзину аккаунта недостающее. Лишнее он только показывает, заказ не оформляет.
+
+```sh
+pip install playwright
+python3 tools/oomipood_cart.py --login   # один раз: войти в аккаунт в окне Edge
+python3 tools/oomipood_cart.py           # синхронизировать корзину со списком
+python3 tools/oomipood_cart.py --show    # показать корзину
+```
+
+- [ ] [Диод 1N4007](https://www.oomipood.ee/product/1n4007_mbr_1n4007_si_d_1000v_1a) — 0,50 €
 - [ ] [Светодиод LED5 punane matt](https://www.oomipood.ee/product/led5_r_lc_led5_punane_matt_10ma_low_cost) — 0,50 €
 - [ ] [Резистор 1K 1/4W](https://www.oomipood.ee/product/1_4w_1k_1k_1_4w) — 0,50 €
 - [ ] [Клип для батарейки 9 В, Patarei pesa 9V T-pesa](https://www.oomipood.ee/product/bat_cl_sn_2_9v_e_ploki_t_pesa_bat_cl_sn_2) — 0,50 €
