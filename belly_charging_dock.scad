@@ -86,9 +86,8 @@ wire_d = 1.6;
 floor_t = 2;
 cap_t = 2;
 tower_wall = 1.4;
-// крепёж корпуса: винт M2.5 с полукруглой головкой (ISO 7380) и гайка M2.5 из набора; отверстия Ø3,4 и гнёзда A
-// напечатаны под M3 — M2.5 в них тоже встаёт
-mount_clear = 3.4;
+// крепёж корпуса: винт M2.5 с полукруглой головкой (ISO 7380) и гайка M2.5 из набора
+mount_clear = 2.9;
 mount_head_d = 4.7;
 mount_head_h = 1.4;
 mount_nut_af = 5.0;
@@ -109,12 +108,11 @@ key_fit = 0.15;
 key_h = 1.8;
 
 /* [Контакт A: у центра пуза] */
-// бобышки над парой отверстий с шестигранными гнёздами под гайку M3 (a_pocket_*; натяг на сторону nut_press). Гайка
-// M2.5 в таком гнезде не проворачивается: её углы шире гнезда
+// бобышки над парой отверстий с шестигранными гнёздами под гайки крепления, гнёзда открыты сверху; nut_fit — зазор
+// на сторону. Корпус печатают на боку, поэтому размер гнезда под ключ лежит по вертикали: он округлён до слоя,
+// а гнездо сдвинуто так, чтобы его грани легли на границы слоёв
 boss_d = 9;
-nut_press = 0.05;
-a_pocket_nut_af = 5.5;
-a_pocket_h = 2.4;
+nut_fit = 0.1;
 
 /* [Контакт B: флажок под шлейфом сонара] */
 // над передней прорезью поперёк неё идёт шлейф сонара: у прорези он на ribbon_gap над пластиной и сразу за ней входит
@@ -184,11 +182,14 @@ a_half = hex_af / 2 + tower_wall;
 a_screw_x = 2 * hex_r + 1;
 a_tower_x0 = -tower_r;
 a_tower_x1 = a_screw_x + 3;
-a_boss_h = floor_t + a_pocket_h;
-a_pocket_af = a_pocket_nut_af + 2 * nut_press;
-assert(mount_nut_af / cos(30) > a_pocket_af + 0.1 && mount_nut_af <= a_pocket_af && mount_nut_h <= a_pocket_h,
+a_boss_h = floor_t + mount_nut_h;
+a_pocket_af = round((mount_nut_af + 2 * nut_fit) / layer_h) * layer_h;
+a_pocket_y = pair_dy + round((pair_dy + a_half - a_pocket_af / 2) / layer_h) * layer_h - (pair_dy + a_half - a_pocket_af / 2);
+assert(a_pocket_af > mount_nut_af && mount_nut_af / cos(30) > a_pocket_af + 0.3,
        "гайка крепления не встанет в гнездо A или провернётся в нём");
-assert(pair_dy - a_pocket_af / 2 >= a_half + 0.2, "гнёзда гаек A задевают башню");
+assert(abs(a_pocket_y - pair_dy) < 0.11 && (a_pocket_y - pair_dy) * 2 < a_pocket_af - mount_nut_af,
+       "гнездо гайки A сдвинуто сильнее зазора");
+assert(a_pocket_y - a_pocket_af / 2 >= a_half + 0.2, "гнёзда гаек A задевают башню");
 assert(plate_t + floor_t + mount_nut_h <= mount_len && mount_len <= plate_t + a_boss_h + 6, "винты крепления A не той длины");
 // B
 b_half = tower_r;
@@ -290,7 +291,7 @@ module contact_a_body(keys = true) {
         cap_trap(a_screw_x, 0);
         for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, 0]) {
             translate([0, 0, -eps]) cylinder(d = mount_clear, h = z_top);
-            translate([0, 0, z_floor]) cylinder(d = a_pocket_af / cos(30), h = z_top, $fn = 6);
+            translate([0, a_pocket_y - pair_dy, z_floor]) cylinder(d = a_pocket_af / cos(30), h = z_top, $fn = 6);
         }
         // прорезь для провода назад
         translate([-wire_slot_w / 2, -a_half - 1, z_floor]) cube([wire_slot_w, a_half + 1, z_ceil - z_floor]);
