@@ -506,6 +506,14 @@ module pad_base() {
             cube([pad_d / 2 + 1 + ring_screws[0][0] - core_recess_d / 2 + 0.2, wire_groove_w, pad_h]);
         for (p = concat(disc_screws, ring_screws)) translate(p) {
             translate([0, 0, -eps]) rotate(30) cylinder(r = nut_r, h = nut_pocket_h + eps, $fn = 6);
+            // перемычку печатают мостом над гнездом: первый слой — полосы вдоль прорези шириной с отверстие, второй —
+            // поперёк них с квадратным окном, иначе мост провисает петлями в круглое отверстие
+            translate([0, 0, nut_pocket_h - eps]) intersection() {
+                rotate(30) cylinder(r = nut_r, h = layer_h + eps, $fn = 6);
+                translate([-nut_r, -insert_screw_clear / 2, 0]) cube([2 * nut_r, insert_screw_clear, layer_h + eps]);
+            }
+            translate([-insert_screw_clear / 2, -insert_screw_clear / 2, nut_pocket_h + layer_h - eps])
+                cube([insert_screw_clear, insert_screw_clear, layer_h + eps]);
             cylinder(d = insert_screw_clear, h = 3 * pad_h, center = true, $fn = 24);
             translate([0, 0, pocket_floor - core_gap]) cylinder(d = core_recess_d, h = pad_h, $fn = 48);
         }
