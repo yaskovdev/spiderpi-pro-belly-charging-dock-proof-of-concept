@@ -101,7 +101,8 @@ cap_screw_len = 12;
 plug_h = 1;
 // корпус крепят винты M3×12 снизу: у A — в паре отверстий, у B — в левом конце прорези
 m3_len = 12;
-// шпонка снизу во всю прорезь: зазор на сторону и высота (меньше толщины пластины)
+// шпонка снизу во всю прорезь: зазор на сторону и высота (меньше толщины пластины). Корпуса печатают задней (−y)
+// стороной вниз, поэтому эта сторона шпонки скошена под 45°: иначе её нависание провисает
 key_fit = 0.15;
 key_h = 1.8;
 
@@ -171,6 +172,7 @@ trap_h = nut_h + 0.3;
 m3_nut_r = m3_nut_af / 2 / cos(30);
 assert(trap_z > z_floor && trap_z + trap_h + 1 < body_top, "паз гайки крышки не помещается в башне");
 assert(key_h < plate_t, "шпонка длиннее толщины пластины");
+assert(abs(key_w() / layer_h - round(key_w() / layer_h)) < 0.01, "ширина шпонки не кратна слою: корпуса печатают на боку");
 // A: канал стержня вершинами вдоль прорези (x), гайка крышки тоже вершиной к нему — так башня уже по y и не задевает
 // гайки M3 в бобышках впереди
 a_half = hex_af / 2 + tower_wall;
@@ -222,11 +224,20 @@ module plan(x0, x1, half) {
     translate([x0, -half]) offset(r = 1) offset(delta = -1) square([x1 - x0, 2 * half]);
 }
 
-// Шпонка во всю прорезь, кроме отверстий holes (x вдоль прорези).
-module slot_key(holes) {
-    translate([0, 0, plate_t - key_h]) linear_extrude(key_h + eps) difference() {
-        offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
-        for (h = holes) translate([h[0], 0]) circle(d = h[1]);
+// Шпонка во всю прорезь, кроме отверстий holes (x вдоль прорези). Сторона −y скошена под 45° от корня к концу.
+// Корпус печатают на боку y = −half, поэтому кромки шпонки сдвинуты (на < layer_h / 2) на границы слоёв.
+function key_w() = slot_w - 2 * key_fit;
+function key_dy(half) = round((half - key_w() / 2) / layer_h) * layer_h - (half - key_w() / 2);
+module slot_key(holes, half) {
+    w = key_w();
+    translate([0, key_dy(half), 0]) intersection() {
+        translate([0, 0, plate_t - key_h]) linear_extrude(key_h + eps) difference() {
+            offset(delta = -key_fit) hull() for (sx = [-1, 1]) translate([sx * slot_half, 0]) circle(d = slot_w);
+            for (h = holes) translate([h[0], 0]) circle(d = h[1]);
+        }
+        rotate([90, 0, 90]) linear_extrude(4 * slot_half, center = true) polygon([
+            [-w / 2 - 1, plate_t + 1], [w / 2 + 1, plate_t + 1],
+            [w / 2 + 1, plate_t - key_h - 1], [-w / 2 + key_h + 1, plate_t - key_h - 1]]);
     }
 }
 
@@ -256,7 +267,7 @@ module tower_cap(x0, x1, half, stem_x, screw_x) {
 a_flange_x = slot_half + slot_w / 2 + 2;
 
 module contact_a_body(keys = true) {
-    if (keys) slot_key([[0, stem_clear]]);
+    if (keys) slot_key([[0, stem_clear]], a_half);
     difference() {
         union() {
             translate([0, 0, plate_t]) linear_extrude(floor_t) hull() {
@@ -285,7 +296,7 @@ module contact_a_cap() {
 
 module contact_a_colored(cap = true) {
     color("gold") render() contact_a_body(keys = false);
-    color(key_col) render() slot_key([[0, stem_clear]]);
+    color(key_col) render() slot_key([[0, stem_clear]], a_half);
     if (cap) color("goldenrod") render() contact_a_cap();
 }
 
@@ -309,7 +320,7 @@ module contact_b_body(keys = true) {
 }
 
 module b_key() {
-    slot_key([[b_mount_x, m3_clear], [b_stem_x, stem_clear]]);
+    slot_key([[b_mount_x, m3_clear], [b_stem_x, stem_clear]], b_half);
 }
 
 module contact_b_cap() {
