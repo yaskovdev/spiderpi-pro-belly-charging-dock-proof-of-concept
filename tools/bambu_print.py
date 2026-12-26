@@ -28,6 +28,7 @@ import zipfile
 STUDIO = "/Applications/BambuStudio.app/Contents"
 PROFILES = f"{STUDIO}/Resources/profiles/BBL"
 KEYCHAIN_SERVICE = "bambu-printer"
+CACHE = os.path.expanduser("~/.cache/bambu_print/printer.json")
 # модель P1S в рассылке SSDP
 MODELS = {"C12": "Bambu Lab P1S", "C11": "Bambu Lab P1P", "BL-P001": "Bambu Lab X1 Carbon", "N2S": "Bambu Lab A1"}
 
@@ -47,8 +48,15 @@ def discover(timeout=15):
             continue
         head = dict(line.split(": ", 1) for line in data.decode(errors="ignore").splitlines() if ": " in line)
         if "bambulab" in head.get("NT", ""):
-            return {"ip": head.get("Location", addr[0]), "serial": head["USN"], "model": head.get("DevModel.bambu.com"),
-                    "name": head.get("DevName.bambu.com")}
+            printer = {"ip": head.get("Location", addr[0]), "serial": head["USN"],
+                       "model": head.get("DevModel.bambu.com"), "name": head.get("DevName.bambu.com")}
+            os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+            json.dump(printer, open(CACHE, "w"))
+            return printer
+    if os.path.exists(CACHE):
+        printer = json.load(open(CACHE))
+        print(f"рассылки принтера не было, беру прошлый адрес {printer['ip']}", flush=True)
+        return printer
     sys.exit("принтер не найден в сети: включён ли он и в той же ли он сети?")
 
 
@@ -95,12 +103,16 @@ def flatten(idx, sub, name):
     return out
 
 
-def slice_stls(stls, machine, process, filament, workdir):
+def slice_stls(stls, machine, process, filament, plate, workdir):
     idx = load_profiles()
     paths = []
     for sub, name in (("machine", machine), ("process", process), ("filament", filament)):
         p = f"{workdir}/{sub}.json"
-        json.dump(flatten(idx, sub, name), open(p, "w"))
+        d = flatten(idx, sub, name)
+        if sub == "process":
+            # иначе Bambu Studio берёт Cool Plate и греет стол до 35°
+            d["curr_bed_type"] = plate
+        json.dump(d, open(p, "w"))
         paths.append(p)
     out = "print.gcode.3mf"
     r = subprocess.run([f"{STUDIO}/MacOS/BambuStudio", "--slice", "0", "--arrange", "1", "--orient", "0",
@@ -221,10 +233,15 @@ def main():
     ap.add_argument("stl", nargs="*")
     ap.add_argument("--filament", default="Bambu PLA Basic", help="профиль пластика без «@BBL …»")
     ap.add_argument("--process", default="0.20mm Standard", help="профиль печати без «@BBL …»")
+    ap.add_argument("--plate", default="Textured PEI Plate",
+                    help="пластина: Textured PEI Plate, Hot Plate (гладкая PEI), Cool Plate, Engineering Plate")
     ap.add_argument("--tray", type=int, help="слот AMS 0–3 (по умолчанию первый с этим пластиком)")
     ap.add_argument("--dry-run", action="store_true", help="только нарезать")
     ap.add_argument("--no-start", action="store_true", help="загрузить на принтер, но не запускать")
     ap.add_argument("--status", action="store_true", help="показать состояние принтера и выйти")
+    ap.add_argument("--level", action="store_true",
+                    help="выровнять стол перед печатью (по умолчанию выключено: стол уже выровнен раньше)")
+    ap.add_argument("--stop", action="store_true", help="остановить текущую печать и выйти")
     ap.add_argument("--watch", action="store_true", help="после запуска следить до конца печати")
     ap.add_argument("--keep", help="сохранить нарезанный .gcode.3mf сюда")
     a = ap.parse_args()
@@ -236,6 +253,14 @@ def main():
         print(f"{printer['name']} ({printer['ip']}): {status(m)}")
         print("AMS:", m.trays())
         return
+    if a.stop:
+        m.send({"print": {"sequence_id": "0", "command": "stop", "param": ""}})
+        for _ in range(30):
+            time.sleep(1)
+            if m.state.get("gcode_state") not in ("PREPARE", "RUNNING", "PAUSE"):
+                break
+        print(f"остановлено: {status(m)}")
+        return
     if not a.stl:
         ap.error("укажите STL")
 
@@ -246,7 +271,7 @@ def main():
     suffix = "" if nozzle == "0.4" else f" {nozzle} nozzle"
     with tempfile.TemporaryDirectory() as wd:
         path, info = slice_stls([os.path.abspath(p) for p in a.stl], f"{model} {nozzle} nozzle",
-                                f"{a.process} @BBL {process_printer}", f"{a.filament} @BBL {process_printer}{suffix}", wd)
+                                f"{a.process} @BBL {process_printer}", f"{a.filament} @BBL {process_printer}{suffix}", a.plate, wd)
         print(f"нарезано: {', '.join(os.path.basename(p) for p in a.stl)} — {info.get('время')}, {info.get('граммы')} г")
         if a.keep:
             subprocess.run(["cp", path, a.keep], check=True)
@@ -264,7 +289,7 @@ def main():
     m.send({"print": {"sequence_id": "0", "command": "project_file", "param": "Metadata/plate_1.gcode",
                       "url": f"ftp:///{name}", "subtask_name": name.removesuffix(".gcode.3mf"), "md5": "",
                       "project_id": "0", "profile_id": "0", "task_id": "0", "subtask_id": "0",
-                      "timelapse": False, "bed_type": "auto", "bed_levelling": True, "flow_cali": False,
+                      "timelapse": False, "bed_type": "auto", "bed_levelling": a.level, "flow_cali": False,
                       "vibration_cali": False, "layer_inspect": False,
                       "use_ams": bool(trays), "ams_mapping": [slot] if trays else []}})
     for _ in range(60):
