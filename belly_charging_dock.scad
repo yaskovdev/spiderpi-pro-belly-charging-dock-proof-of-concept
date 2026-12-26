@@ -3,7 +3,7 @@
 // изолирующий зазор, кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, pad_exploded, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_pad_disc, print_pad_ring, print_indicator_box, print_indicator_lid]
+view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, pad_exploded, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_pad_disc, print_pad_ring, print_pad_inserts, print_indicator_box, print_indicator_lid]
 
 // цвета на картинках
 plate_col = "#6b6b6b";
@@ -754,5 +754,7 @@ else if (view == "print_contact_b_cap") translate([0, 0, z_top]) rotate([180, 0,
 else if (view == "print_pad_base") pad_base();
 else if (view == "print_pad_disc") pad_disc();
 else if (view == "print_pad_ring") pad_ring();
+// диск внутри кольца одной деталью: авторасстановка слайсера не кладёт детали в дырку кольца
+else if (view == "print_pad_inserts") { pad_disc(); pad_ring(); }
 else if (view == "print_indicator_box") indicator_box();
 else if (view == "print_indicator_lid") translate([0, 0, wall]) rotate([180, 0, 0]) indicator_lid();
