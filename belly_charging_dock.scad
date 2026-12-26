@@ -515,8 +515,10 @@ module pad_base() {
             translate([-insert_screw_clear / 2, -insert_screw_clear / 2, nut_pocket_h + layer_h - eps])
                 cube([insert_screw_clear, insert_screw_clear, layer_h + eps]);
             cylinder(d = insert_screw_clear, h = 3 * pad_h, center = true, $fn = 24);
-            translate([0, 0, pocket_floor - core_gap]) cylinder(d = core_recess_d, h = pad_h, $fn = 48);
         }
+        // выемка под кольцо жилы только у винтов с проводом; у остальных перемычка над гайкой толще
+        for (p = [disc_screws[0], ring_screws[0]]) translate(p)
+            translate([0, 0, pocket_floor - core_gap]) cylinder(d = core_recess_d, h = pad_h, $fn = 48);
     }
 }
 
