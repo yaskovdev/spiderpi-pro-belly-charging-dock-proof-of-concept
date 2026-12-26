@@ -35,10 +35,10 @@ pad_d = 250;
 // слой печати и сопло: высоты в основе коврика кратны слою, стенки не тоньше сопла
 layer_h = 0.2;
 nozzle_d = 0.4;
-// толщина коврика; её ограничивают головки винтов M3 крепления A (висят над диском и зазором) и длина стержня
+// толщина коврика; её ограничивают головки винтов крепления A (висят над диском и зазором) и длина стержня
 pad_h = 3.0;
-// наименьший просвет между головками винтов M3 A и ковриком, когда робот лёг
-m3_head_clear = 1.0;
+// наименьший просвет между головками винтов крепления A и ковриком, когда робот лёг
+mount_head_clear = 1.0;
 // дно гнёзд; фольга (сверху и снизу вкладыша)
 pocket_floor = 2.0;
 foil_t = 0.02;
@@ -64,11 +64,11 @@ min_gap = 5;
 /* [Контакт: винт M2.5 с полукруглой головкой куполом вниз, гайка M2.5] */
 stem_d = 2.5;
 stem_clear = 2.9;
-// винт M2.5×19 из набора, укороченный до stem_len (наверните гайку, отпилите, сверните гайку — она поправит резьбу).
-// Чем толще коврик, тем короче стержень: верх стержня у лёжащего робота не должен дойти до крышки
+// винт M2.5×16 с полукруглой головкой (ISO 7380) из набора. Чем толще коврик, тем короче стержень: верх стержня
+// у лёжащего робота не должен дойти до крышки
 stem_len = 16;
-head_d = 5.0;
-head_h = 1.7;
+head_d = 4.7;
+head_h = 1.4;
 nut_af = 5.0;
 nut_h = 2.0;
 // на сколько купол в покое ниже верха коврика: на столько пружина сожмётся, когда робот ляжет на коврик. Вне коврика
@@ -86,11 +86,13 @@ wire_d = 1.6;
 floor_t = 2;
 cap_t = 2;
 tower_wall = 1.4;
-m3_clear = 3.4;
-m3_head_d = 5.6;
-m3_head_h = 2.4;
-m3_nut_af = 5.5;
-m3_nut_h = 2.4;
+// крепёж корпуса: винт M2.5 с полукруглой головкой (ISO 7380) и гайка M2.5 из набора; отверстия Ø3,4 и гнёзда A
+// напечатаны под M3 — M2.5 в них тоже встаёт
+mount_clear = 3.4;
+mount_head_d = 4.7;
+mount_head_h = 1.4;
+mount_nut_af = 5.0;
+mount_nut_h = 2.0;
 post_d = 7.5;
 wire_slot_w = 2.2;
 fit = 0.25;
@@ -99,26 +101,29 @@ fit = 0.25;
 cap_screw_clear = 2.9;
 cap_screw_len = 12;
 plug_h = 1;
-// корпус крепят винты M3×12 снизу: у A — в паре отверстий, у B — в левом конце прорези
-m3_len = 12;
+// корпус крепят винты M2.5×8 снизу: у A — в паре отверстий, у B — в левом конце прорези
+mount_len = 8;
 // шпонка снизу во всю прорезь: зазор на сторону и высота (меньше толщины пластины). Корпуса печатают задней (−y)
 // стороной вниз, поэтому эта сторона шпонки скошена под 45°: иначе её нависание провисает
 key_fit = 0.15;
 key_h = 1.8;
 
 /* [Контакт A: у центра пуза] */
-// бобышки над парой отверстий; гайки M3 вдавлены в них заранее (натяг на сторону: если гайка не держится или не лезет, поправьте)
+// бобышки над парой отверстий с шестигранными гнёздами под гайку M3 (a_pocket_*; натяг на сторону nut_press). Гайка
+// M2.5 в таком гнезде не проворачивается: её углы шире гнезда
 boss_d = 9;
 nut_press = 0.05;
+a_pocket_nut_af = 5.5;
+a_pocket_h = 2.4;
 
 /* [Контакт B: флажок под шлейфом сонара] */
 // над передней прорезью поперёк неё идёт шлейф сонара: у прорези он на ribbon_gap над пластиной и сразу за ней входит
-// в коннектор. Корпус B — флажок: башня со стержнем справа от шлейфа, под шлейфом низкая планка к винту M3 слева.
+// в коннектор. Корпус B — флажок: башня со стержнем справа от шлейфа, под шлейфом низкая планка к винту крепления слева.
 ribbon_w = 10;
 ribbon_t = 1.5;
 // зазор между шлейфом и пластиной у прорези (замер: не меньше)
 ribbon_gap = 5;
-// стержень B — в одном конце прорези, винт M3 — в другом, шлейф между ними
+// стержень B — в одном конце прорези, винт крепления — в другом, шлейф между ними
 b_stem_x = slot_half;
 b_mount_x = -slot_half;
 // планка под шлейфом: высота над пластиной (вместе со шпонкой должна пролезть под шлейф)
@@ -169,20 +174,22 @@ body_top = z_ceil + plug_h;
 z_top = body_top + cap_t;
 trap_z = z_top - cap_screw_len + 0.5;
 trap_h = nut_h + 0.3;
-m3_nut_r = m3_nut_af / 2 / cos(30);
+mount_nut_r = mount_nut_af / 2 / cos(30);
 assert(trap_z > z_floor && trap_z + trap_h + 1 < body_top, "паз гайки крышки не помещается в башне");
 assert(key_h < plate_t, "шпонка длиннее толщины пластины");
 assert(abs(key_w() / layer_h - round(key_w() / layer_h)) < 0.01, "ширина шпонки не кратна слою: корпуса печатают на боку");
 // A: канал стержня вершинами вдоль прорези (x), гайка крышки тоже вершиной к нему — так башня уже по y и не задевает
-// гайки M3 в бобышках впереди
+// гайки крепления в бобышках впереди
 a_half = hex_af / 2 + tower_wall;
 a_screw_x = 2 * hex_r + 1;
 a_tower_x0 = -tower_r;
 a_tower_x1 = a_screw_x + 3;
-a_boss_h = floor_t + m3_nut_h;
-a_pocket_af = m3_nut_af + 2 * nut_press;
-assert(pair_dy - a_pocket_af / 2 >= a_half + 0.2, "гнёзда гаек M3 A задевают башню");
-assert(plate_t + a_boss_h <= m3_len && m3_len <= plate_t + a_boss_h + 6, "винты M3 A не той длины");
+a_boss_h = floor_t + a_pocket_h;
+a_pocket_af = a_pocket_nut_af + 2 * nut_press;
+assert(mount_nut_af / cos(30) > a_pocket_af + 0.1 && mount_nut_af <= a_pocket_af && mount_nut_h <= a_pocket_h,
+       "гайка крепления не встанет в гнездо A или провернётся в нём");
+assert(pair_dy - a_pocket_af / 2 >= a_half + 0.2, "гнёзда гаек A задевают башню");
+assert(plate_t + floor_t + mount_nut_h <= mount_len && mount_len <= plate_t + a_boss_h + 6, "винты крепления A не той длины");
 // B
 b_half = tower_r;
 b_tower_x0 = b_stem_x - hex_r - tower_wall;
@@ -191,15 +198,15 @@ b_screw_x = b_stem_x + hex_r + 1 + hex_af / 2;
 b_tower_x1 = b_screw_x + 3;
 b_bar_x0 = b_mount_x - post_d / 2;
 assert(b_tower_x0 >= ribbon_w / 2 + 1, "башня B задевает шлейф");
-assert(b_mount_x + m3_nut_af / 2 / cos(30) <= -ribbon_w / 2 - 1, "гайка M3 B задевает шлейф");
+assert(b_mount_x + mount_nut_af / 2 / cos(30) <= -ribbon_w / 2 - 1, "гайка крепления B задевает шлейф");
 assert(bar_h + key_h + 0.5 <= ribbon_gap, "планка B со шпонкой не пролезет под шлейф");
-assert(plate_t + bar_h + m3_nut_h <= m3_len && m3_len <= plate_t + bar_h + m3_nut_h + 5, "винт M3 B не той длины");
+assert(plate_t + bar_h + mount_nut_h <= mount_len && mount_len <= plate_t + bar_h + mount_nut_h + 5, "винт крепления B не той длины");
 assert(b_stem_x + stem_d / 2 <= slot_half + slot_w / 2 && b_mount_x - 1.5 >= -slot_half - slot_w / 2, "стержень или винт B не в прорези");
 assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
        str("допуск велик для такого R: e не больше ", (contact_spacing - head_r - min_gap) / 2, " мм"));
 assert(overtravel <= max_stroke, "купол поднимется больше max_stroke");
 assert(pad_h - overtravel >= 0, "вне коврика купол сожмётся о пол сильнее");
-assert(pad_top + m3_head_clear <= belly_gap - m3_head_h, "коврик толст: заденет головки винтов M3 крепления A");
+assert(pad_top + mount_head_clear <= belly_gap - mount_head_h, "коврик толст: заденет головки винтов крепления A");
 assert(pocket_floor - wire_groove_d >= 0.4 && insert_h >= 0.9, "дно гнезда или вкладыш тонки");
 assert(ring_wire_y - wire_groove_w / 2 - (m2_nut_af / 2 + fit) / cos(30) >= 2, "паз провода диска задевает гайку кольца");
 assert(pocket_floor - core_gap - nut_pocket_h >= 3 * layer_h - eps, "перемычка над гайкой M2 тоньше трёх слоёв");
@@ -214,7 +221,7 @@ echo(str("контакт: башня выше пластины на ", z_top - p
          spring_rest - overtravel, " мм (на коврике; вне его купол над полом на ", pad_h - overtravel, " мм), наружный Ø ≤ ", spring_od_max, "; башня A x ", a_tower_x0, "…", a_tower_x1,
          ", y ±", a_half, "; купол ниже пластины на ", belly_gap - pad_top + overtravel, " мм"));
 echo(str("контакт B: башня x ", b_tower_x0, "…", b_tower_x1, ", выше пластины на ", z_top - plate_t, " мм; планка ",
-         bar_h, " мм + шпонка ", key_h, " мм под шлейфом на ", ribbon_gap, " мм; проём для шлейфа x ", b_mount_x + m3_nut_af / 2 / cos(30),
+         bar_h, " мм + шпонка ", key_h, " мм под шлейфом на ", ribbon_gap, " мм; проём для шлейфа x ", b_mount_x + mount_nut_af / 2 / cos(30),
          "…", b_tower_x0));
 echo(str("коврик: R ", contact_spacing, ", диск r ", disc_r, ", зазор до r ", ring_in, ", кольцо до r ", ring_out, " (Ø",
          2 * ring_out, "); допуск ±", pad_tolerance, " мм, наибольший при этом R: ±",
@@ -262,7 +269,7 @@ module tower_cap(x0, x1, half, stem_x, screw_x) {
 // Корпус A в рабочем положении. Локально: x вдоль прорези (поперёк робота), y вперёд, стержень в (0, 0).
 // Фланец лежит на пластине пуза и закрывает прорезь, снизу в прорезь входит шпонка. Башня — как у B: пол, канал
 // с гайкой стержня, пружина, крышка на винте M2.5 с гайкой в боковом пазу. Впереди над парой отверстий Ø3,1 бобышка
-// с двумя гнёздами под гайки M3: гайки вдавливают заранее, на роботе остаётся ввернуть снизу два винта M3×12.
+// с двумя гнёздами под гайки: гайки M2.5 кладут заранее, на роботе остаётся ввернуть снизу два винта M2.5×8.
 // Сзади (−y) все грани в одной плоскости: корпус печатают на этом боку, как B.
 a_flange_x = slot_half + slot_w / 2 + 2;
 
@@ -282,7 +289,7 @@ module contact_a_body(keys = true) {
         translate([0, 0, z_floor]) cylinder(d = hex_af / cos(30), h = body_top, $fn = 6);
         cap_trap(a_screw_x, 0);
         for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, 0]) {
-            translate([0, 0, -eps]) cylinder(d = m3_clear, h = z_top);
+            translate([0, 0, -eps]) cylinder(d = mount_clear, h = z_top);
             translate([0, 0, z_floor]) cylinder(d = a_pocket_af / cos(30), h = z_top, $fn = 6);
         }
         // прорезь для провода назад
@@ -301,7 +308,7 @@ module contact_a_colored(cap = true) {
 }
 
 // Корпус B — флажок: справа от шлейфа башня как у A (пол, шестигранный канал с гайкой, пружина, крышка), влево от неё
-// под шлейфом низкая планка к винту M3 в левом конце прорези. Снизу во всю прорезь шпонка. Флажок задвигают под шлейф,
+// под шлейфом низкая планка к винту крепления в левом конце прорези. Снизу во всю прорезь шпонка. Флажок задвигают под шлейф,
 // не отсоединяя его. Бока плоские: деталь печатают на боку, без поддержек.
 module contact_b_body(keys = true) {
     if (keys) b_key();
@@ -312,7 +319,7 @@ module contact_b_body(keys = true) {
         }
         translate([b_stem_x, 0, -eps]) cylinder(d = stem_clear, h = z_floor + eps);
         translate([b_stem_x, 0, z_floor]) cylinder(d = hex_af / cos(30), h = body_top, $fn = 6);
-        translate([b_mount_x, 0, -eps]) cylinder(d = m3_clear, h = z_top);
+        translate([b_mount_x, 0, -eps]) cylinder(d = mount_clear, h = z_top);
         cap_trap(b_screw_x, 30);
         for (sy = [-1, 1]) translate([b_stem_x - wire_slot_w / 2, sy > 0 ? 0 : -b_half - 1, z_floor])
             cube([wire_slot_w, b_half + 1, z_ceil - z_floor]);
@@ -320,7 +327,7 @@ module contact_b_body(keys = true) {
 }
 
 module b_key() {
-    slot_key([[b_mount_x, m3_clear], [b_stem_x, stem_clear]], b_half);
+    slot_key([[b_mount_x, mount_clear], [b_stem_x, stem_clear]], b_half);
 }
 
 module contact_b_cap() {
@@ -367,8 +374,8 @@ module contact_b_assembly(dz = 0) {
     translate([b_screw_x, 0, z_top]) cap_screw();
     cap_nut();
     translate([b_mount_x, 0, 0]) {
-        m3_screw(m3_len);
-        translate([0, 0, plate_t + bar_h]) nut(m3_nut_af, m3_nut_h, 3);
+        mount_screw(mount_len);
+        translate([0, 0, plate_t + bar_h]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
 }
 
@@ -405,10 +412,10 @@ module wire_loop(z) {
         circle(d = core_d, $fn = 12);
 }
 
-module m3_screw(len = m3_len) {
+module mount_screw(len = mount_len) {
     color("silver") {
-        translate([0, 0, -m3_head_h]) cylinder(d = m3_head_d, h = m3_head_h);
-        cylinder(d = 3, h = len);
+        translate([0, 0, -mount_head_h]) cylinder(d1 = mount_head_d - 1, d2 = mount_head_d, h = mount_head_h);
+        cylinder(d = 2.5, h = len);
     }
 }
 
@@ -430,8 +437,8 @@ module contact_a_assembly(dz = 0) {
     translate([a_screw_x, 0, z_top]) cap_screw();
     cap_nut(a_screw_x, 0);
     for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, 0]) {
-        m3_screw(m3_len);
-        translate([0, 0, z_floor]) nut(m3_nut_af, m3_nut_h, 3);
+        mount_screw(mount_len);
+        translate([0, 0, z_floor]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
 }
 
@@ -557,10 +564,10 @@ module contact_a_section() {
     cut("#7aa") spring(z_nut_top + dz + core_d, z_ceil - z_nut_top - dz - core_d);
     cut("silver") translate([a_screw_x, 0, z_top]) cap_screw();
     cut("silver") cap_nut(a_screw_x, 0);
-    // винты M3 спереди, в разрез не попадают
+    // винты крепления спереди, в разрез не попадают
     for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, 0]) {
-        m3_screw(m3_len);
-        translate([0, 0, z_floor]) nut(m3_nut_af, m3_nut_h, 3);
+        mount_screw(mount_len);
+        translate([0, 0, z_floor]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
     pad_piece();
 }
@@ -581,14 +588,14 @@ module contact_b_section() {
     cut("silver") translate([b_screw_x, 0, z_top]) cap_screw();
     cut("silver") cap_nut();
     translate([b_mount_x, 0, 0]) {
-        cut("silver") m3_screw(m3_len);
-        cut("silver") translate([0, 0, plate_t + bar_h]) nut(m3_nut_af, m3_nut_h, 3);
+        cut("silver") mount_screw(mount_len);
+        cut("silver") translate([0, 0, plate_t + bar_h]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
     pad_piece();
 }
 
 // A разнесён: всё сверху собирают заранее (гайка крышки в боковой паз, гайка стержня, кольцо провода, пружина, крышка
-// на винте M2.5×12; гайки M3 вдавлены в бобышку), на роботе снизу только два винта M3×12 и стержень.
+// на винте M2.5×12; гайки M2.5 в бобышке), на роботе снизу только два винта M2.5×8 и стержень.
 module contact_a_exploded() {
     lift = 30;
     plate_piece();
@@ -600,14 +607,14 @@ module contact_a_exploded() {
         translate([0, 0, 32]) color("goldenrod") render() contact_a_cap();
         translate([a_screw_x, 0, z_top + 46]) cap_screw();
         translate([14, 0, 0]) cap_nut(a_screw_x, 0);
-        for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, plate_t + a_boss_h + 6]) nut(m3_nut_af, m3_nut_h, 3);
+        for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, plate_t + a_boss_h + 6]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
     translate([0, 0, -12]) stem();
-    for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, -14]) m3_screw(m3_len);
+    for (sx = [-1, 1]) translate([sx * pair_dx, pair_dy, -14]) mount_screw(mount_len);
 }
 
 // B разнесён: башню собирают заранее (гайка, кольцо провода, пружина, крышка; винт крышки в гайку в боковом пазу), потом флажок задвигают
-// планкой под шлейф, шпонку опускают в прорезь, снизу винт M3 и стержень.
+// планкой под шлейф, шпонку опускают в прорезь, снизу винт M2.5×8 и стержень.
 module contact_b_exploded() {
     lift = 30;
     plate_piece(pair = false);
@@ -622,10 +629,10 @@ module contact_b_exploded() {
         translate([0, 0, 32]) color("goldenrod") render() contact_b_cap();
         translate([b_screw_x, 0, z_top + 46]) cap_screw();
         translate([14, 0, 0]) cap_nut();
-        translate([b_mount_x, 0, plate_t + bar_h + 6]) nut(m3_nut_af, m3_nut_h, 3);
+        translate([b_mount_x, 0, plate_t + bar_h + 6]) nut(mount_nut_af, mount_nut_h, 2.5);
     }
     translate([b_stem_x, 0, -12]) stem();
-    translate([b_mount_x, 0, -14]) m3_screw(m3_len);
+    translate([b_mount_x, 0, -14]) mount_screw(mount_len);
 }
 
 // Пластина пуза сверху: где стоят контакты. Перёд — +y (стрелка), A сзади центра, B у переднего края.

@@ -5,7 +5,6 @@
 1 https://www.oomipood.ee/product/1_4w_1k_1k_1_4w  # резистор 1 кОм
 1 https://www.oomipood.ee/product/bat_cl_sn_2_9v_e_ploki_t_pesa_bat_cl_sn_2  # клип 9 В
 1 https://www.oomipood.ee/product/mn1604_drcl_1tk_patarei_krona_6lr61_9v_duracell_plus_power  # батарейка 9 В
-1 https://www.oomipood.ee/product/k_sc2_kruvide_komplekt_180tk_m2_5_m3  # винты и гайки M2.5, M3
 1 https://www.oomipood.ee/product/yt_06875_vedrude_komplekt_200tk_20_erinevat  # пружины
 1 https://www.oomipood.ee/product/awg26_cu_pvc_black_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_must_1_mee  # провод чёрный, метр
 1 https://www.oomipood.ee/product/awg26_cu_pvc_blue_kiuline_montaaijuhe_cu_pvc_26awg_0_14mm2_sinine_1_me  # провод синий, метр
@@ -15,3 +14,4 @@
 # Убрать из корзины: минус и код товара (Tootekood)
 - M2/D934-A4      # обычная гайка M2: гнездо рассчитано на тонкую
 - OKYN-V05525-25  # медная лента: вкладыши обёрнуты фольгой
+- K/SC2  # Velleman K/SC2: крепёж контактов берём из домашнего набора M2.5
