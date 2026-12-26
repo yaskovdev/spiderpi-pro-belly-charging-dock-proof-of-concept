@@ -98,8 +98,13 @@ def flatten(idx, sub, name):
         sys.exit(f"нет профиля {sub} «{name}» в {PROFILES}/{sub}")
     d = idx[(sub, name)]
     out = flatten(idx, sub, d["inherits"]) if d.get("inherits") else {}
+    # стартовый G-код, смена пластика и т. п. лежат в отдельных шаблонах из "include";
+    # без них в G-коде нет загрузки пластика из AMS и сопло печатает пустым
+    for inc in d.get("include", []):
+        out.update(flatten(idx, sub, inc))
     out.update(d)
-    out.pop("inherits", None)
+    for key in ("inherits", "include", "instantiation"):
+        out.pop(key, None)
     return out
 
 
@@ -273,8 +278,13 @@ def main():
     process_printer = "X1C" if model in ("Bambu Lab P1S", "Bambu Lab P1P", "Bambu Lab X1 Carbon") else "A1"
     suffix = "" if nozzle == "0.4" else f" {nozzle} nozzle"
     with tempfile.TemporaryDirectory() as wd:
+        # у пластика бывает профиль под сам принтер (… @BBL P1S 0.4 nozzle) с его заводскими температурами
+        short = model.removeprefix("Bambu Lab ")
+        own = f"{a.filament} @BBL {short} {nozzle} nozzle"
+        filament = own if os.path.exists(f"{PROFILES}/filament/{own}.json") else f"{a.filament} @BBL {process_printer}{suffix}"
         path, info = slice_stls([os.path.abspath(p) for p in a.stl], f"{model} {nozzle} nozzle",
-                                f"{a.process} @BBL {process_printer}", f"{a.filament} @BBL {process_printer}{suffix}", a.plate, dict(kv.split("=", 1) for kv in a.set), wd)
+                                f"{a.process} @BBL {process_printer}", filament, a.plate, dict(kv.split("=", 1) for kv in a.set), wd)
+        print(f"профили: {model} {nozzle} nozzle; {a.process} @BBL {process_printer}; {filament}")
         print(f"нарезано: {', '.join(os.path.basename(p) for p in a.stl)} — {info.get('время')}, {info.get('граммы')} г")
         if a.keep:
             subprocess.run(["cp", path, a.keep], check=True)
