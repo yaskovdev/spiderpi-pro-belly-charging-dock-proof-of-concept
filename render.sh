@@ -14,7 +14,8 @@ render() {
 }
 
 render contact_a_section 1200,800 --projection=ortho --camera=0,0,4,90,0,0,90 -D 'view="contact_a_section"'
-render contact_a_exploded 900,1200 --camera=60,-80,50,0,0,20 --viewall -D 'view="contact_a_exploded"'
+render contact_a_view 1000,800 --camera=0,0,4,55,0,150,110 -D 'view="contact_a_view"'
+render contact_a_exploded 900,1200 --camera=60,80,50,0,0,20 --viewall -D 'view="contact_a_exploded"'
 render contact_b_section 1200,800 --projection=ortho --camera=0,0,4,90,0,0,110 -D 'view="contact_b_section"'
 render contact_b_view 1000,800 --camera=0,0,4,55,0,30,120 -D 'view="contact_b_view"'
 render contact_b_exploded 900,1200 --camera=60,-80,50,0,0,20 --viewall -D 'view="contact_b_exploded"'
