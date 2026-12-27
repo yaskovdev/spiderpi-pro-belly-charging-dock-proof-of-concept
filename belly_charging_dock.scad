@@ -1,9 +1,9 @@
 // Проверка зарядки «лёг пузом на коврик» для Hiwonder SpiderPi Pro, без настоящей зарядки.
-// На пузе два подпружиненных контакта: A у центра, B в передней прорези, на contact_spacing от A. Коврик: фольга-диск (+)
-// в центре, изолирующий разделитель, фольга-кольцо (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
+// На пузе два подпружиненных контакта: A у центра, B в передней прорези, на contact_spacing от A. Коврик: плата с медным
+// диском (+) в центре, изолирующим зазором и медным кольцом (−). Если A лёг на диск, B при любом курсе робота лёг на кольцо. Размеры в мм.
 
 /* [Вид] */
-view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, pad_exploded, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_pad_separator, print_pad_outer_clamp, print_pad_clamps, print_indicator_box, print_indicator_lid]
+view = "contact_a_section"; // [contact_a_section, contact_a_view, contact_a_exploded, contact_b_section, contact_b_view, contact_b_exploded, belly_layout, pad, pad_base, pad_exploded, indicator_exploded, print_contact_a_body, print_contact_a_cap, print_contact_b_body, print_contact_b_cap, print_pad_base, print_pad_separator, print_indicator_box, print_indicator_lid]
 
 // цвета на картинках
 plate_col = "#6b6b6b";
@@ -27,50 +27,44 @@ pair_dy = 7.19;
 // пластина пуза: ширина, длина
 plate_size = [143, 222.6];
 
-/* [Коврик: плоская фольга на основе, края прижаты печатными кольцами] */
-// основа Ø250 помещается на стол P1S. На её плоский верх кладут два куска кухонной фольги: круг (+) в центре и кольцо (−)
-// снаружи, их не загибают. Между ними изолирующий разделитель, у края основы — внешнее прижимное кольцо. Обе детали
-// лежат в выемках основы вровень с её верхом и вдавливают в выемки края фольги; их притягивают винты M2 с потайной
-// головкой к тонким гайкам в дне, прямо сквозь фольгу. Фольга открыта от края разделителя до внешнего кольца,
-// поэтому допуск e = радиус основы − outer_clamp_w − R
+/* [Коврик: плата в гнезде печатной основы] */
+// основа Ø250 помещается на стол P1S. В ней гнездо под круглую плату (FR-4, заказная): верх платы вровень с ободом
+// основы шириной rim_w. На плате открытая медь (ENIG): диск (+) в центре и кольцо (−), остальное под маской. Медь
+// кончается в pcb_copper_edge от края платы, поэтому допуск e = радиус основы − rim_w − pcb_copper_edge − R.
+// В зазоре между диском и кольцом поверх маски лежит тонкий зелёный разделитель — для цвета, как и обод
 pad_d = 250;
 // слой печати и сопло: высоты в основе коврика кратны слою, стенки не тоньше сопла
 layer_h = 0.2;
 nozzle_d = 0.4;
-// толщина коврика (верх фольги); её ограничивают головки винтов крепления A (висят над диском и разделителем) и длина стержня
+// толщина коврика (верх платы); её ограничивают головки винтов крепления A (висят над диском и зазором) и длина стержня
 pad_h = 3.0;
 // наименьший просвет между головками винтов крепления A и ковриком, когда робот лёг
 mount_head_clear = 1.0;
-// толщина прижимных деталей, на столько же глубоки выемки под ними; зазор детали в выемке на сторону (в нём край фольги)
-clamp_t = 1.0;
-clamp_fit = 0.15;
-foil_t = 0.02;
-// ширина внешнего кольца; на столько же края фольги заходят под разделитель. Винты по середине этой полосы
-outer_clamp_w = 6;
-// винтов: во внешнем кольце, у края диска, у края кольца
-outer_screws_n = 12;
-disc_screws_n = 4;
-ring_screws_n = 6;
-// провода снизу: пазы в дне от края основы (−x) к отверстиям вверх, в выемку разделителя; провод диска по оси x,
-// провод кольца на ring_wire_y. От отверстия по дну выемки идёт мелкий паз глубиной core_gap — клемма: в нём лежит
-// зачищенная жила, разделитель прижимает к ней фольгу. Клемма тянется от core_to_edge до
-// outer_clamp_w + hole_off от края выемки: на столько фольгу и оставляют под разделителем. Провод диска выходит у дальнего
-// конца клеммы, провод кольца — у ближнего, чтобы паз снизу не шёл под клеммой. Пара винтов по бокам клеммы, на
-// wire_screw_dy от её оси, прижимает фольгу к жиле
+// ширина обода основы вокруг платы
+rim_w = 5;
+// плата: толщина, допуск толщины у завода (±10 %), зазор в гнезде на сторону (допуск контура ±0,2), медь от края платы
+pcb_t = 1.0;
+pcb_t_tol = 0.1;
+pcb_fit = 0.25;
+pcb_copper_edge = 0.5;
+// разделитель: толщина и двусторонний скотч под ним. От меди он отступает, чтобы купол у края меди его не задевал
+sep_t = 0.4;
+tape_t = 0.1;
+// провода: канавки в дне гнезда от края основы (под ободом — тоннель) к площадкам на нижней стороне платы. Провод диска
+// по оси x, провод кольца на ring_wire_y. Площадка pcb_pad вдоль канавки, на ней via_n переходных отверстий к меди
+// сверху; под площадкой в дне углубление под пайку
 wire_groove_w = 1.4;
 wire_groove_d = 1.2;
 ring_wire_y = 12;
-hole_off = 3;
-core_gap = 0.4;
-core_to_edge = 1;
-wire_screw_dy = 4.5;
-// винт M2×3 с потайной головкой (DIN 965) сквозь прижимную деталь, фольгу и дно, головка вровень с верхом; тонкая
-// гайка M2 (DIN 439) в шестигранном гнезде, открытом снизу: затянутый винт прижимает её к перемычке дна
-pad_screw_len = 3;
-pad_screw_head_d = 3.8;
-pad_screw_clear = 2.4;
-m2_nut_af = 4;
-m2_nut_h = 0.95;
+disc_pad_x = -12;
+pcb_pad = [8, 5];
+via_drill = 0.4;
+via_d = 0.8;
+via_n = [3, 2];
+via_pitch = 2;
+solder_pocket = [12, 7, 1.4];
+// отверстие в дне по центру: выдавить плату снизу
+push_hole_d = 6;
 // наименьший зазор между головкой контакта и чужой площадкой
 min_gap = 5;
 
@@ -163,34 +157,25 @@ hex_af = nut_af + 2 * fit;
 hex_r = hex_af / 2 / cos(30);
 tower_r = hex_r + tower_wall;
 head_r = head_d / 2;
-// открытая фольга: диск до disc_r, кольцо от ring_in до ring_out; между ними выемка разделителя, снаружи — внешнего кольца
-ring_out = pad_d / 2 - outer_clamp_w;
+// плата Ø pcb_d в гнезде Ø pocket_d, дно гнезда на pocket_floor. Медь: диск до disc_r, кольцо от ring_in до ring_out
+pcb_d = pad_d - 2 * rim_w;
+pocket_d = pcb_d + 2 * pcb_fit;
+pocket_floor = pad_h - pcb_t;
+ring_out = pcb_d / 2 - pcb_copper_edge;
 pad_tolerance = ring_out - contact_spacing;
 disc_r = pad_tolerance;
 ring_in = contact_spacing - pad_tolerance;
-pocket_floor = pad_h - clamp_t;
-nut_pocket_h = ceil(m2_nut_h / layer_h) * layer_h;
-m2_nut_r = (m2_nut_af / 2 + fit) / cos(30);
-// винт — посередине полосы шириной outer_clamp_w от края прижимной детали
-screw_inset = (outer_clamp_w - clamp_fit) / 2;
-// винты у края фольги: пара по бокам клеммы (её ось под углом a), остальные поровну по окружности
-function lip_screws(r, a, n) = let(da = asin(wire_screw_dy / r))
-    [for (b = concat([a - da, a + da], [for (k = [1 : n - 2]) a + da + k * (360 - 2 * da) / (n - 1)])) r * [cos(b), sin(b)]];
-disc_screw_r = disc_r + clamp_fit + screw_inset;
-ring_screw_r = ring_in - clamp_fit - screw_inset;
-outer_screw_r = pad_d / 2 - screw_inset;
-disc_screws = lip_screws(disc_screw_r, 180, disc_screws_n);
-ring_screws = lip_screws(ring_screw_r, 180 - asin(ring_wire_y / ring_screw_r), ring_screws_n);
-// внешние винты сдвинуты на полшага, чтобы не попасть на пазы проводов у −x
-outer_screws = [for (k = [0 : outer_screws_n - 1]) let(b = 180 / outer_screws_n + 360 * k / outer_screws_n) outer_screw_r * [cos(b), sin(b)]];
-pad_screws = concat(disc_screws, ring_screws, outer_screws);
-// отверстия проводов (центр по x) и клеммы [x начала, x конца]: у диска клемма идёт от отверстия к центру до края
-// выемки, у кольца отверстие у края выемки, клемма идёт от него к центру
+// купол — сферический сегмент: радиус сферы и на сколько от ступеньки высотой h он касается её кромки, лёжа на плоскости
+dome_r = (head_r * head_r + head_h * head_h) / (2 * head_h);
+function edge_clear(h) = sqrt(2 * dome_r * h - h * h);
+sep_in = disc_r + edge_clear(sep_t + tape_t);
+sep_out = ring_in - edge_clear(sep_t + tape_t);
+// площадки проводов (центры) и переходные отверстия в них
 function x_at(r, y) = -sqrt(r * r - y * y);
-disc_hole_x = x_at(disc_r + outer_clamp_w + hole_off, 0);
-ring_hole_x = x_at(ring_in - core_to_edge - wire_groove_w / 2, ring_wire_y);
-disc_term = [disc_hole_x, x_at(disc_r + core_to_edge, 0)];
-ring_term = [ring_hole_x, x_at(ring_in - outer_clamp_w - hole_off, ring_wire_y)];
+disc_pad = [disc_pad_x, 0];
+ring_pad = [x_at(contact_spacing, ring_wire_y), ring_wire_y];
+function vias(c) = [for (i = [0 : via_n[0] - 1], j = [0 : via_n[1] - 1])
+    c + via_pitch * [i - (via_n[0] - 1) / 2, j - (via_n[1] - 1) / 2]];
 
 assert(stem_top >= z_nut_top, "стержень короток: гайка не наживится целиком");
 assert(stem_top + overtravel < z_ceil, "стержень упрётся в крышку, когда робот ляжет");
@@ -235,26 +220,25 @@ assert(contact_spacing - 2 * pad_tolerance >= head_r + min_gap,
 assert(overtravel <= max_stroke, "купол поднимется больше max_stroke");
 assert(pad_h - overtravel >= 0, "вне коврика купол сожмётся о пол сильнее");
 assert(pad_top + mount_head_clear <= belly_gap - mount_head_h, "коврик толст: заденет головки винтов крепления A");
-assert(pocket_floor - wire_groove_d >= 0.4, "дно над пазом провода тоньше 0,4 мм");
-assert(pocket_floor - nut_pocket_h >= 3 * layer_h - eps, "перемычка над гайкой M2 тоньше трёх слоёв");
-assert(len([for (h = [pad_h, clamp_t, pocket_floor, pocket_floor - wire_groove_d, pocket_floor - core_gap, nut_pocket_h])
-                if (abs(h / layer_h - round(h / layer_h)) > 0.01) h]) == 0, "высоты основы коврика не кратны слою");
-assert(pocket_floor + clamp_t - pad_screw_len >= -eps, "винт коврика вылезет снизу");
-assert(pocket_floor + clamp_t - pad_screw_len <= nut_pocket_h - m2_nut_h, "винт коврика не проходит гайку насквозь");
-assert(clamp_t >= (pad_screw_head_d - pad_screw_clear) / 2 + 0.1, "прижимная деталь тоньше конуса головки винта");
-assert(screw_inset - (pad_screw_head_d + 0.2) / 2 >= nozzle_d, "стенка у головки винта в прижимной детали тоньше сопла");
-// пара винтов у клеммы не задевает её паз, а паз провода кольца — гайки кольца
-// гнездо гранью наружу; край основы под углом гнезда изгибается внутрь на (m2_nut_r/2)²/pad_d
-assert(pad_d / 2 - outer_screw_r - (m2_nut_af / 2 + fit) - pow(m2_nut_r / 2, 2) / pad_d >= nozzle_d,
-    "гнёзда гаек внешнего кольца прорезают край основы");
-assert(wire_screw_dy - wire_groove_w / 2 - m2_nut_r >= 1, "гнёзда гаек у клеммы задевают паз");
-assert(ring_wire_y - wire_groove_w / 2 - m2_nut_r >= 2, "паз провода диска задевает гайки у клеммы кольца");
-assert(len([for (p = outer_screws) if (abs(p[1]) < m2_nut_r + 1 || abs(p[1] - ring_wire_y) < m2_nut_r + 1) p]) == 0,
-       "гайки внешнего кольца на пазах проводов");
-// клеммы не сходятся и не выходят из выемки
-assert(core_to_edge >= nozzle_d, "клемма почти у края выемки");
-assert(ring_term[1] - ring_term[0] >= 5 && disc_term[1] - disc_term[0] >= 5, "клемма короче 5 мм");
-assert(-disc_term[0] + 10 < -ring_term[1], "клеммы диска и кольца слишком близко");
+assert(len([for (h = [pad_h, pcb_t, pocket_floor, pocket_floor - wire_groove_d, pocket_floor - solder_pocket[2], sep_t])
+                if (abs(h / layer_h - round(h / layer_h)) > 0.01) h]) == 0, "высоты основы коврика или разделителя не кратны слою");
+assert(pocket_floor - solder_pocket[2] >= 3 * layer_h - eps && pocket_floor - wire_groove_d >= 3 * layer_h - eps,
+       "дно под канавкой или углублением под пайку тоньше трёх слоёв");
+assert(pad_h - pocket_floor >= 3 * layer_h - eps, "свод тоннеля провода под ободом тоньше трёх слоёв");
+assert(rim_w - pcb_fit >= 3 * nozzle_d, "обод вокруг платы тоньше трёх сопел");
+// если плата толще гнезда на pcb_t_tol, купол на краю меди не должен касаться обода
+assert(pcb_copper_edge + pcb_fit >= edge_clear(pcb_t_tol), "купол на краю меди заденет обод, если плата толще гнезда");
+assert(sep_out - sep_in >= 10, "разделитель уже 10 мм");
+// площадки и переходные отверстия — под своей медью, с запасом в 1 мм
+assert(norm(disc_pad) + norm(pcb_pad) / 2 <= disc_r - 1, "площадка провода диска выходит из-под диска");
+assert(norm(ring_pad) - norm(pcb_pad) / 2 >= ring_in + 1 && norm(ring_pad) + norm(pcb_pad) / 2 <= ring_out - 1,
+       "площадка провода кольца выходит из-под кольца");
+assert((via_n[0] - 1) * via_pitch + via_d <= pcb_pad[0] - 1 && (via_n[1] - 1) * via_pitch + via_d <= pcb_pad[1] - 1,
+       "переходные отверстия не помещаются на площадке");
+assert(solder_pocket[0] >= pcb_pad[0] + 2 && solder_pocket[1] >= pcb_pad[1] + 2, "углубление под пайку меньше площадки");
+// углубления и канавки не сходятся, отверстие выдавливания не задевает углубление диска
+assert(ring_wire_y - solder_pocket[1] / 2 - wire_groove_w / 2 >= 2, "канавка провода диска задевает углубление кольца");
+assert(-disc_pad_x - solder_pocket[0] / 2 - push_hole_d / 2 >= 2, "отверстие выдавливания задевает углубление диска");
 
 echo(str("контакт: башня выше пластины на ", z_top - plate_t, " мм; пружина в покое ", spring_rest, " мм, лёжа ",
          spring_rest - overtravel, " мм (на коврике; вне его купол над полом на ", pad_h - overtravel, " мм), наружный Ø ≤ ", spring_od_max, "; башня A x ", a_tower_x0, "…", a_tower_x1,
@@ -264,7 +248,12 @@ echo(str("контакт B: башня x ", b_tower_x0, "…", b_tower_x1, ", в
          "…", b_tower_x0));
 echo(str("коврик: R ", contact_spacing, ", диск r ", disc_r, ", зазор до r ", ring_in, ", кольцо до r ", ring_out, " (Ø",
          2 * ring_out, "); допуск ±", pad_tolerance, " мм, наибольший при этом R: ±",
-         (contact_spacing - head_r - min_gap) / 2, "; толщина ", pad_h, ", прижимные детали ", clamp_t, " мм"));
+         (contact_spacing - head_r - min_gap) / 2, "; толщина ", pad_h, ", плата Ø", pcb_d, " × ", pcb_t, ", разделитель r ", sep_in,
+         "…", sep_out, " × ", sep_t, " мм"));
+// размеры платы для tools/make_pcb_gerbers.py (JSON)
+echo(str("PCB {\"pcb_d\": ", pcb_d, ", \"disc_r\": ", disc_r, ", \"ring_in\": ", ring_in, ", \"ring_out\": ", ring_out,
+         ", \"pads\": [", disc_pad, ", ", ring_pad, "], \"pad_size\": ", pcb_pad, ", \"vias\": [", vias(disc_pad), ", ",
+         vias(ring_pad), "], \"via_drill\": ", via_drill, ", \"via_d\": ", via_d, "}"));
 
 module plan(x0, x1, half) {
     translate([x0, -half]) offset(r = 1) offset(delta = -1) square([x1 - x0, 2 * half]);
@@ -481,15 +470,13 @@ module contact_a_assembly(dz = 0) {
     }
 }
 
-// Коврик: основа, фольга, прижимные детали. z = 0 — пол.
+// Коврик: основа, плата, разделитель. z = 0 — пол.
+pcb_col = "#2f7d3b";
+copper_col = "#d9b44a";
 module pad() {
     color("#9fcf6a") pad_base();
-    color("#c8ccd0") pad_foil();
-    color("#7fb24a") {
-        pad_separator();
-        pad_outer_clamp();
-    }
-    pad_screws_view();
+    translate([0, 0, pocket_floor]) pad_pcb();
+    color("#7fb24a") translate([0, 0, pad_h + tape_t]) pad_separator();
 }
 
 module annulus(r1, r2) {
@@ -499,113 +486,51 @@ module annulus(r1, r2) {
     }
 }
 
-// отверстие под винт с потайной головкой, 90°; головка вровень с верхом детали толщиной h
-module countersink(h) {
-    cone_h = (pad_screw_head_d + 0.2 - pad_screw_clear) / 2;
-    cylinder(d = pad_screw_clear, h = 3 * h, center = true, $fn = 24);
-    translate([0, 0, h - cone_h]) cylinder(d1 = pad_screw_clear, d2 = pad_screw_head_d + 0.2, h = cone_h + eps, $fn = 24);
-}
+module pad_separator() { linear_extrude(sep_t) annulus(sep_in, sep_out); }
 
-// прижимная деталь в рабочем положении (низ на дне выемки)
-module clamp(r1, r2, screws) {
-    translate([0, 0, pocket_floor]) difference() {
-        linear_extrude(clamp_t) annulus(r1, r2);
-        for (p = screws) translate(p) countersink(clamp_t);
-    }
-}
-
-module pad_separator() { clamp(disc_r + clamp_fit, ring_in - clamp_fit, concat(disc_screws, ring_screws)); }
-module pad_outer_clamp() { clamp(ring_out + clamp_fit, pad_d / 2, outer_screws); }
-
-// Фольга, вдавленная краями в выемки (на картинке толще, чтобы её было видно).
-module pad_foil() {
-    t = 0.2;
-    for (a = [[0, disc_r, disc_r + outer_clamp_w], [1, ring_in - outer_clamp_w, ring_in, ring_out, pad_d / 2]]) {
-        if (a[0] == 0) {
-            translate([0, 0, pad_h]) cylinder(r = disc_r, h = t, $fn = 128);
-            translate([0, 0, pocket_floor - t]) linear_extrude(t) annulus(disc_r, a[2]);
-            translate([0, 0, pocket_floor]) linear_extrude(clamp_t + t) annulus(disc_r, disc_r + t);
-        } else {
-            translate([0, 0, pad_h]) linear_extrude(t) annulus(ring_in, ring_out);
-            translate([0, 0, pocket_floor - t]) linear_extrude(t) annulus(a[1], ring_in);
-            translate([0, 0, pocket_floor - t]) linear_extrude(t) annulus(ring_out, pad_d / 2 - 0.5);
-            translate([0, 0, pocket_floor]) linear_extrude(clamp_t + t) {
-                annulus(ring_in - t, ring_in);
-                annulus(ring_out, ring_out + t);
-            }
+// Плата: стеклотекстолит под маской, сверху медь диска и кольца, снизу площадки проводов (на картинке медь толще).
+module pad_pcb() {
+    t = 0.05;
+    color(pcb_col) cylinder(d = pcb_d, h = pcb_t, $fn = 360);
+    color(copper_col) {
+        translate([0, 0, pcb_t]) linear_extrude(t) {
+            circle(r = disc_r, $fn = 128);
+            annulus(ring_in, ring_out);
         }
+        for (c = [disc_pad, ring_pad]) translate([c[0], c[1], -t]) linear_extrude(t) square(pcb_pad, center = true);
     }
 }
 
-// Основа: плоский верх, выемки глубиной clamp_t под разделитель и внешнее кольцо. В дне снизу шестигранные гнёзда
-// тонких гаек M2. Снизу от края (−x) идут пазы проводов к отверстиям вверх, в выемку разделителя; от отверстий по дну
-// выемки — мелкие пазы-клеммы под край фольги.
+// Основа: гнездо под плату вровень с ободом. В дне гнезда от края (−x) идут канавки проводов (под ободом — тоннель)
+// к углублениям под пайку площадок, в центре отверстие, чтобы выдавить плату.
 module pad_base() {
-    // render(): без него предпросмотр не справляется с десятками вычитаний
     render() difference() {
         cylinder(d = pad_d, h = pad_h, $fn = 360);
-        translate([0, 0, pocket_floor]) linear_extrude(pad_h) {
-            annulus(disc_r, ring_in);
-            annulus(ring_out, pad_d);
+        translate([0, 0, pocket_floor]) cylinder(d = pocket_d, h = pad_h, $fn = 360);
+        for (c = [disc_pad, ring_pad]) {
+            translate([-pad_d / 2 - 1, c[1] - wire_groove_w / 2, pocket_floor - wire_groove_d])
+                cube([c[0] + pad_d / 2 + 1, wire_groove_w, wire_groove_d + eps]);
+            translate([c[0], c[1], pocket_floor - solder_pocket[2]])
+                linear_extrude(solder_pocket[2] + eps) square([solder_pocket[0], solder_pocket[1]], center = true);
         }
-        for (w = [[disc_hole_x, 0, disc_term], [ring_hole_x, ring_wire_y, ring_term]]) {
-            translate([-pad_d / 2 - 1, w[1] - wire_groove_w / 2, -eps])
-                cube([w[0] + wire_groove_w / 2 + pad_d / 2 + 1, wire_groove_w, wire_groove_d + eps]);
-            translate([w[0] - wire_groove_w / 2, w[1] - wire_groove_w / 2, -eps]) cube([wire_groove_w, wire_groove_w, pad_h]);
-            translate([min(w[2]) - wire_groove_w / 2, w[1] - wire_groove_w / 2, pocket_floor - core_gap])
-                cube([abs(w[2][1] - w[2][0]) + wire_groove_w, wire_groove_w, pad_h]);
-        }
-        // гнездо повёрнуто гранью вдоль радиуса: у внешнего кольца так остаётся стенка до края основы
-        for (p = pad_screws) translate(p) rotate(atan2(p[1], p[0])) {
-            translate([0, 0, -eps]) rotate(30) cylinder(r = m2_nut_r, h = nut_pocket_h + eps, $fn = 6);
-            // перемычку печатают мостом над гнездом: первый слой — полосы вдоль прорези шириной с отверстие, второй —
-            // поперёк них с квадратным окном, иначе мост провисает петлями в круглое отверстие
-            translate([0, 0, nut_pocket_h - eps]) intersection() {
-                rotate(30) cylinder(r = m2_nut_r, h = layer_h + eps, $fn = 6);
-                translate([-m2_nut_r, -pad_screw_clear / 2, 0]) cube([2 * m2_nut_r, pad_screw_clear, layer_h + eps]);
-            }
-            translate([-pad_screw_clear / 2, -pad_screw_clear / 2, nut_pocket_h + layer_h - eps])
-                cube([pad_screw_clear, pad_screw_clear, layer_h + eps]);
-            cylinder(d = pad_screw_clear, h = 3 * pad_h, center = true, $fn = 24);
-        }
+        cylinder(d = push_hole_d, h = 3 * pad_h, center = true);
     }
 }
 
-module m2_screw() {
-    color("silver") {
-        cylinder(d = 2, h = pad_screw_len - 1, $fn = 16);
-        translate([0, 0, pad_screw_len - 1]) cylinder(d1 = 2, d2 = pad_screw_head_d, h = 1, $fn = 24);
-    }
-}
-
-// Винты и гайки коврика на месте.
-module pad_screws_view() {
-    for (p = pad_screws) translate(p) {
-        translate([0, 0, pad_h - pad_screw_len]) m2_screw();
-        translate([0, 0, nut_pocket_h - m2_nut_h]) rotate(30) nut(m2_nut_af, m2_nut_h, 2);
-    }
-}
-
-// Кусок коврика под контактом в разрезе: основа и фольга на полу.
+// Кусок коврика под контактом в разрезе: основа, плата и медь на полу.
 module pad_piece() {
     translate([-25, -15, -belly_gap]) {
-        cut("#9fcf6a") cube([50, 30, pad_h]);
-        cut("#c8ccd0") translate([0, 0, pad_h]) cube([50, 30, foil_t]);
+        cut("#9fcf6a") cube([50, 30, pocket_floor]);
+        cut(pcb_col) translate([0, 0, pocket_floor]) cube([50, 30, pcb_t]);
+        cut(copper_col) translate([0, 0, pad_h]) cube([50, 30, 0.035]);
     }
 }
 
-// Коврик разнесён: гайки под основой, основа, фольга, прижимные детали и винты над ними.
+// Коврик разнесён: основа, плата, разделитель.
 module pad_exploded() {
     color("#9fcf6a") pad_base();
-    color("#c8ccd0") translate([0, 0, 12]) pad_foil();
-    color("#7fb24a") translate([0, 0, 24]) {
-        pad_separator();
-        pad_outer_clamp();
-    }
-    for (p = pad_screws) translate(p) {
-        translate([0, 0, 34]) m2_screw();
-        translate([0, 0, -12]) rotate(30) nut(m2_nut_af, m2_nut_h, 2);
-    }
+    translate([0, 0, pocket_floor + 14]) pad_pcb();
+    color("#7fb24a") translate([0, 0, pad_h + 28]) pad_separator();
 }
 
 module cut(c) {
@@ -804,9 +729,7 @@ else if (view == "print_contact_a_cap") translate([0, 0, z_top]) rotate([180, 0,
 else if (view == "print_contact_b_body") translate([0, 0, b_half]) rotate([90, 0, 0]) contact_b_body();
 else if (view == "print_contact_b_cap") translate([0, 0, z_top]) rotate([180, 0, 0]) contact_b_cap();
 else if (view == "print_pad_base") pad_base();
-else if (view == "print_pad_separator") translate([0, 0, -pocket_floor]) pad_separator();
-else if (view == "print_pad_outer_clamp") translate([0, 0, -pocket_floor]) pad_outer_clamp();
+else if (view == "print_pad_separator") pad_separator();
 // разделитель внутри внешнего кольца одной деталью: авторасстановка слайсера не кладёт детали в дырку кольца
-else if (view == "print_pad_clamps") translate([0, 0, -pocket_floor]) { pad_separator(); pad_outer_clamp(); }
 else if (view == "print_indicator_box") indicator_box();
 else if (view == "print_indicator_lid") translate([0, 0, wall]) rotate([180, 0, 0]) indicator_lid();

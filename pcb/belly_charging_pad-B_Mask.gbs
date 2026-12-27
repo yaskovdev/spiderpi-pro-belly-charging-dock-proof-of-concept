@@ -1,0 +1,12 @@
+%TF.GenerationSoftware,spiderpi-pro-belly-charging-dock,make_pcb_gerbers.py*%
+%TF.FileFunction,Soldermask,Bot*%
+%TF.FilePolarity,Negative*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+G01*
+%ADD10R,8.1000X5.1000*%
+D10*
+X-12000000Y0D03*
+X-93090400Y12000000D03*
+M02*
