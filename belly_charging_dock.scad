@@ -46,7 +46,7 @@ clamp_t = 1.0;
 clamp_fit = 0.15;
 foil_t = 0.02;
 // ширина внешнего кольца; на столько же края фольги заходят под разделитель. Винты по середине этой полосы
-outer_clamp_w = 5;
+outer_clamp_w = 6;
 // винтов: во внешнем кольце, у края диска, у края кольца
 outer_screws_n = 12;
 disc_screws_n = 4;
@@ -244,6 +244,9 @@ assert(pocket_floor + clamp_t - pad_screw_len <= nut_pocket_h - m2_nut_h, "ви�
 assert(clamp_t >= (pad_screw_head_d - pad_screw_clear) / 2 + 0.1, "прижимная деталь тоньше конуса головки винта");
 assert(screw_inset - (pad_screw_head_d + 0.2) / 2 >= nozzle_d, "стенка у головки винта в прижимной детали тоньше сопла");
 // пара винтов у клеммы не задевает её паз, а паз провода кольца — гайки кольца
+// гнездо гранью наружу; край основы под углом гнезда изгибается внутрь на (m2_nut_r/2)²/pad_d
+assert(pad_d / 2 - outer_screw_r - (m2_nut_af / 2 + fit) - pow(m2_nut_r / 2, 2) / pad_d >= nozzle_d,
+    "гнёзда гаек внешнего кольца прорезают край основы");
 assert(wire_screw_dy - wire_groove_w / 2 - m2_nut_r >= 1, "гнёзда гаек у клеммы задевают паз");
 assert(ring_wire_y - wire_groove_w / 2 - m2_nut_r >= 2, "паз провода диска задевает гайки у клеммы кольца");
 assert(len([for (p = outer_screws) if (abs(p[1]) < m2_nut_r + 1 || abs(p[1] - ring_wire_y) < m2_nut_r + 1) p]) == 0,
@@ -552,7 +555,8 @@ module pad_base() {
             translate([min(w[2]) - wire_groove_w / 2, w[1] - wire_groove_w / 2, pocket_floor - core_gap])
                 cube([abs(w[2][1] - w[2][0]) + wire_groove_w, wire_groove_w, pad_h]);
         }
-        for (p = pad_screws) translate(p) {
+        // гнездо повёрнуто гранью вдоль радиуса: у внешнего кольца так остаётся стенка до края основы
+        for (p = pad_screws) translate(p) rotate(atan2(p[1], p[0])) {
             translate([0, 0, -eps]) rotate(30) cylinder(r = m2_nut_r, h = nut_pocket_h + eps, $fn = 6);
             // перемычку печатают мостом над гнездом: первый слой — полосы вдоль прорези шириной с отверстие, второй —
             // поперёк них с квадратным окном, иначе мост провисает петлями в круглое отверстие
